@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-burgundy: #4b0714;
+  --color-burgundy-deep: #2a040b;
+  --color-maroon: #690d1c;
+  --color-maroon-light: #871628;
+  --color-gold: #d6a34b;
+  --color-gold-bright: #f2c972;
+  --color-champagne: #e9c994;
+  --color-parchment: #e9d5af;
+  --color-parchment-dark: #d7bc8c;
+  --color-charcoal: #191817;
+  --color-charcoal-deep: #0f0e0d;
+  --color-cream: #f5ebd7;
+  --color-teal-phoenix: #1e7f7c;
+
+  --font-display: var(--font-alfa-slab), "Alfa Slab One", Georgia, serif;
+  --font-decorative: var(--font-cinzel-decorative), "Cinzel Decorative", Georgia, serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-hand: var(--font-caveat), "Caveat", cursive;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  --bg-charcoal: #191817;
+  --bg-burgundy: #4b0714;
+  --bg-maroon: #690d1c;
+  --bg-parchment: #e9d5af;
+  --accent-gold: #d6a34b;
+  --accent-champagne: #e9c994;
+  --text-cream: #f5ebd7;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #140f0d;
+  color: #f5ebd7;
+}
+
+body {
+  background-color: #140f0d;
+  color: #f5ebd7;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background-color: #d6a34b;
+  color: #191817;
+}
+
+/* ===== VINTAGE PAPER & CINEMA TEXTURES ===== */
+.bg-parchment-textured {
+  background-color: #e9d5af;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(245, 235, 215, 0.7) 0%, transparent 60%),
+    radial-gradient(ellipse at 85% 80%, rgba(190, 148, 86, 0.35) 0%, transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(75, 7, 20, 0.018) 0px,
+      rgba(75, 7, 20, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+.bg-burgundy-textured {
+  background-color: #4b0714;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(135, 22, 40, 0.7) 0%, transparent 65%),
+    radial-gradient(ellipse at 50% 100%, rgba(20, 2, 6, 0.85) 0%, transparent 65%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(214, 163, 75, 0.025) 0px,
+      rgba(214, 163, 75, 0.025) 1px,
+      transparent 1px,
+      transparent 56px
+    );
+}
+
+.bg-cinema-dark {
+  background-color: #140f0d;
+  background-image:
+    radial-gradient(circle at 50% 15%, rgba(214, 163, 75, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(75, 7, 20, 0.35) 0%, transparent 60%);
+}
+
+/* Subtle global film grain overlay */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ===== FILM STRIP SPROCKET HOLES ===== */
+.sprocket-strip-h {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 12px,
+    #e9c994 12px,
+    #e9c994 34px,
+    transparent 34px,
+    transparent 46px
+  );
+  background-size: 46px 14px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+.sprocket-strip-h-dark {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 10px,
+    rgba(214, 163, 75, 0.9) 10px,
+    rgba(214, 163, 75, 0.9) 28px,
+    transparent 28px,
+    transparent 42px
+  );
+}
+
+.sprocket-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 0;
+}
+
+.sprocket-hole {
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  background: rgba(233, 213, 175, 0.88);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+/* ===== TICKET SHAPED BUTTON ===== */
+.ticket-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  -webkit-mask-image:
+    radial-gradient(circle 7px at 0 50%, transparent 98%, #000 100%),
+    radial-gradient(circle 7px at 100% 50%, transparent 98%, #000 100%);
+  -webkit-mask-composite: destination-in;
+  mask-image:
+    radial-gradient(circle 7px at 0 50%, transparent 98%, #000 100%),
+    radial-gradient(circle 7px at 100% 50%, transparent 98%, #000 100%);
+  mask-composite: intersect;
+}
+
+.ticket-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* Vintage marquee sign border with glowing bulbs */
+.marquee-box {
+  position: relative;
+  background: linear-gradient(180deg, #7c1022 0%, #4b0714 100%);
+  border: 3px solid #d6a34b;
+  box-shadow:
+    0 0 0 2px #2a040b,
+    0 12px 35px rgba(0, 0, 0, 0.55),
+    inset 0 0 24px rgba(214, 163, 75, 0.2);
+}
+
+.marquee-bulb {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #fff3c4;
+  box-shadow: 0 0 6px 2px rgba(242, 201, 114, 0.9), 0 0 12px rgba(214, 163, 75, 0.65);
+  animation: bulbPulse 2.4s ease-in-out infinite;
+}
+
+.marquee-bulb:nth-child(odd) {
+  animation-delay: 1.2s;
+}
+
+/* Golden wire photo grid */
+.photo-wire-grid {
+  background-image:
+    linear-gradient(to right, rgba(214, 163, 75, 0.55) 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(214, 163, 75, 0.55) 2px, transparent 2px);
+  background-size: 58px 58px;
+}
+
+/* Stamp effect */
+.vintage-stamp {
+  border: 2px dashed rgba(105, 13, 28, 0.65);
+  transform: rotate(-4deg);
+  letter-spacing: 0.14em;
+}
+
+/* Ornaments */
+.gold-text-gradient {
+  background: linear-gradient(135deg, #f5ebd7 0%, #e9c994 38%, #d6a34b 72%, #f2c972 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-border-ornate {
+  border: 1px solid rgba(214, 163, 75, 0.45);
+  box-shadow: inset 0 0 0 4px rgba(25, 24, 23, 0.65), inset 0 0 0 5px rgba(214, 163, 75, 0.25);
+}
+
+/* ===== KEYFRAMES ===== */
+@keyframes bulbPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(0.82); }
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes swayGentle {
+  0%, 100% { transform: rotate(var(--base-tilt, 0deg)) translateY(0px); }
+  50% { transform: rotate(calc(var(--base-tilt, 0deg) + 1.1deg)) translateY(-3px); }
+}
+
+.animate-sway {
+  animation: swayGentle 5.5s ease-in-out infinite;
+}
+
+@keyframes spotlightSweep {
+  0% { transform: rotate(-18deg) translateX(-18%); opacity: 0.22; }
+  50% { transform: rotate(18deg) translateX(18%); opacity: 0.38; }
+  100% { transform: rotate(-18deg) translateX(-18%); opacity: 0.22; }
+}
+
+.animate-spotlight {
+  animation: spotlightSweep 11s ease-in-out infinite;
+}
+
+@keyframes fairyTwinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  35% { opacity: 0.55; filter: brightness(0.8); }
+  70% { opacity: 0.92; filter: brightness(1.05); }
+}
+
+.animate-twinkle {
+  animation: fairyTwinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 24s linear infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #140f0d;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #690d1c 0%, #d6a34b 50%, #4b0714 100%);
+  border-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-sway,
+  .animate-spotlight,
+  .animate-twinkle,
+  .animate-float-slow,
+  .animate-spin-slow,
+  .marquee-bulb {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
