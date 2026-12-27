@@ -1,14 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight, Instagram, Music2, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Instagram,
+  MapPin,
+  Music2,
+  Sparkles,
+  Twitter,
+  X,
+  Youtube,
+} from "lucide-react";
 import { PRO_SHOWS, type ProShow } from "@/data/proShows";
 
 export function FeaturedEventsSection() {
   const [activeDay, setActiveDay] = useState<1 | 2 | 3>(2);
+  const [modalDay, setModalDay] = useState<1 | 2 | 3 | null>(null);
   const cardRefs = useRef<Record<number, HTMLElement | null>>({});
+
+  const modalShow = modalDay ? PRO_SHOWS.find((s) => s.day === modalDay) ?? null : null;
 
   const selectDay = (day: 1 | 2 | 3) => {
     setActiveDay(day);
@@ -17,6 +33,26 @@ export function FeaturedEventsSection() {
       el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
     }
   };
+
+  const prevShow = useCallback(() => {
+    setModalDay((d) => (d === null ? null : d === 1 ? 3 : ((d - 1) as 1 | 2 | 3)));
+  }, []);
+
+  const nextShow = useCallback(() => {
+    setModalDay((d) => (d === null ? null : d === 3 ? 1 : ((d + 1) as 1 | 2 | 3)));
+  }, []);
+
+  // Keyboard navigation for modal
+  useEffect(() => {
+    if (modalDay === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalDay(null);
+      if (e.key === "ArrowLeft") prevShow();
+      if (e.key === "ArrowRight") nextShow();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalDay, prevShow, nextShow]);
 
   return (
     <section
@@ -66,8 +102,7 @@ export function FeaturedEventsSection() {
             Three Days. Three Headliners. One Unforgettable Experience.
           </p>
           <p className="mx-auto mt-3 max-w-2xl font-serif text-base text-cream/75">
-            From electrifying live performances to unforgettable nights, discover the
-            artists taking over Abhisarga 2027.
+            Click any headliner poster to view full artist details, schedule, and official social media handles.
           </p>
         </motion.div>
 
@@ -107,7 +142,7 @@ export function FeaturedEventsSection() {
           </div>
         </div>
 
-        {/* Three Cinematic Headliner Posters (Asymmetric Desktop + Snap-Scroll Mobile) */}
+        {/* Three Cinematic Headliner Posters */}
         <div className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 pt-2 md:grid md:grid-cols-3 md:items-end md:gap-7 md:overflow-visible md:pb-0 lg:gap-8">
           {PRO_SHOWS.map((show, idx) => (
             <ProShowPoster
@@ -116,6 +151,10 @@ export function FeaturedEventsSection() {
               index={idx}
               isActive={activeDay === show.day}
               onActivate={() => setActiveDay(show.day)}
+              onOpenDetails={() => {
+                setActiveDay(show.day);
+                setModalDay(show.day);
+              }}
               cardRef={(el) => {
                 cardRefs.current[show.day] = el;
               }}
@@ -123,13 +162,12 @@ export function FeaturedEventsSection() {
           ))}
         </div>
 
-        {/* Honest placeholder disclaimer */}
         <p className="mt-8 text-center font-hand text-xl text-champagne/70">
-          Official headliner reveals, bands &amp; Instagram handles dropping soon — stay tuned!
+          Tap any poster to open the full backstage pass &amp; socials!
         </p>
       </div>
 
-      {/* Smooth warm gradient transition into the burgundy Featured Photos wall */}
+      {/* Smooth warm gradient transition into Featured Photos */}
       <div
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-16"
         style={{
@@ -138,6 +176,198 @@ export function FeaturedEventsSection() {
         }}
       />
       <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/65 to-transparent" />
+
+      {/* === BACKSTAGE PASS DETAIL MODAL === */}
+      <AnimatePresence>
+        {modalShow && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setModalDay(null)}
+            className="fixed inset-0 z-[170] flex items-center justify-center bg-black/88 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${modalShow.dayLabel} ${modalShow.artistName} details`}
+          >
+            {/* Prev Day */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                prevShow();
+              }}
+              aria-label="Previous Pro Show"
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-[#1a0d0f]/90 text-gold-bright transition hover:border-gold-bright hover:bg-gold hover:text-charcoal md:mr-4 md:inline-flex"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+
+            <motion.div
+              key={modalShow.day}
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-sm border-2 border-gold/65 bg-gradient-to-b from-[#1f0b10] via-[#15090b] to-[#0f0809] text-cream shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
+            >
+              {/* Close button */}
+              <button
+                type="button"
+                onClick={() => setModalDay(null)}
+                aria-label="Close Pro Show details"
+                className="absolute right-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-gold/60 bg-black/75 text-gold-bright transition hover:scale-105 hover:bg-gold hover:text-charcoal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="grid md:grid-cols-12">
+                {/* Left Full Artist Photo */}
+                <div className="relative min-h-[260px] overflow-hidden md:col-span-5 md:min-h-[420px]">
+                  <Image
+                    src={modalShow.image}
+                    alt={`${modalShow.dayLabel} — ${modalShow.artistName}`}
+                    fill
+                    className="object-cover object-center"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(20,6,9,0.88) 100%)",
+                    }}
+                  />
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <span className="inline-block rounded-sm bg-gold px-2.5 py-1 text-[10px] font-black tracking-[0.22em] text-charcoal uppercase">
+                      {modalShow.dayLabel} · {modalShow.dateShort}
+                    </span>
+                    <p className="mt-2 font-hand text-2xl text-gold-bright">
+                      {modalShow.accentLabel}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right Artist Info, Bio & Social Media Handles */}
+                <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.24em] text-gold uppercase">
+                      <Music2 className="h-3.5 w-3.5" />
+                      {modalShow.category}
+                    </span>
+
+                    <h3 className="mt-2 font-serif text-3xl font-extrabold leading-tight text-cream sm:text-4xl">
+                      {modalShow.artistName}
+                    </h3>
+
+                    {modalShow.bandName && (
+                      <p className="mt-1 text-xs font-bold tracking-[0.2em] text-champagne uppercase">
+                        {modalShow.bandName}
+                      </p>
+                    )}
+
+                    <p className="mt-4 text-sm leading-relaxed text-cream/85">
+                      {modalShow.description}
+                    </p>
+
+                    {/* Schedule & Venue */}
+                    <div className="mt-5 grid grid-cols-1 gap-2.5 border-y border-gold/20 py-4 text-xs text-champagne sm:grid-cols-2">
+                      <span className="inline-flex items-center gap-2">
+                        <Calendar className="h-3.5 w-3.5 text-gold" />
+                        {modalShow.date}
+                      </span>
+                      <span className="inline-flex items-center gap-2">
+                        <Clock className="h-3.5 w-3.5 text-gold" />
+                        {modalShow.showTime}
+                      </span>
+                      <span className="inline-flex items-center gap-2 sm:col-span-2">
+                        <MapPin className="h-3.5 w-3.5 text-gold" />
+                        {modalShow.venue}
+                      </span>
+                    </div>
+
+                    {/* Show Highlights */}
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {modalShow.highlights.map((h) => (
+                        <span
+                          key={h}
+                          className="rounded-sm border border-gold/30 bg-burgundy/40 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-champagne uppercase"
+                        >
+                          {h}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Social Media Handles */}
+                  <div className="mt-6 pt-4">
+                    <p className="mb-2.5 text-[10px] font-bold tracking-[0.24em] text-gold uppercase">
+                      Official Socials
+                    </p>
+                    {modalShow.socials && Object.keys(modalShow.socials).length > 0 ? (
+                      <div className="flex flex-wrap gap-2.5">
+                        {modalShow.socials.instagram && (
+                          <a
+                            href={modalShow.socials.instagram.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/60 px-4 py-1.5 text-xs font-semibold text-champagne transition hover:border-gold-bright hover:bg-gold hover:text-charcoal"
+                          >
+                            <Instagram className="h-3.5 w-3.5" />
+                            <span>{modalShow.socials.instagram.handle}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {modalShow.socials.youtube && (
+                          <a
+                            href={modalShow.socials.youtube.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/60 px-4 py-1.5 text-xs font-semibold text-champagne transition hover:border-gold-bright hover:bg-gold hover:text-charcoal"
+                          >
+                            <Youtube className="h-3.5 w-3.5" />
+                            <span>{modalShow.socials.youtube.handle}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        {modalShow.socials.x && (
+                          <a
+                            href={modalShow.socials.x.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/60 px-4 py-1.5 text-xs font-semibold text-champagne transition hover:border-gold-bright hover:bg-gold hover:text-charcoal"
+                          >
+                            <Twitter className="h-3.5 w-3.5" />
+                            <span>{modalShow.socials.x.handle}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="rounded-sm border border-dashed border-gold/30 bg-black/35 px-3.5 py-2.5 text-xs text-champagne/75">
+                        Verified Instagram, YouTube &amp; social handles will appear here upon official artist reveal.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Next Day */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                nextShow();
+              }}
+              aria-label="Next Pro Show"
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-[#1a0d0f]/90 text-gold-bright transition hover:border-gold-bright hover:bg-gold hover:text-charcoal md:ml-4 md:inline-flex"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -147,12 +377,14 @@ function ProShowPoster({
   index,
   isActive,
   onActivate,
+  onOpenDetails,
   cardRef,
 }: {
   show: ProShow;
   index: number;
   isActive: boolean;
   onActivate: () => void;
+  onOpenDetails: () => void;
   cardRef: (el: HTMLElement | null) => void;
 }) {
   const [spotlight, setSpotlight] = useState({ x: 50, y: 30, hovered: false });
@@ -166,21 +398,28 @@ function ProShowPoster({
     });
   };
 
-  // Asymmetric editorial height emphasis on Day 02 centerpiece
   const isCenter = show.day === 2;
 
   return (
     <motion.article
       ref={cardRef}
+      role="button"
+      tabIndex={0}
       onMouseEnter={onActivate}
       onMouseMove={handleMove}
       onMouseLeave={() => setSpotlight((s) => ({ ...s, hovered: false }))}
-      onClick={onActivate}
+      onClick={onOpenDetails}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpenDetails();
+        }
+      }}
       initial={{ opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.72, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative w-[84vw] max-w-[380px] shrink-0 snap-center overflow-hidden rounded-sm border-2 bg-[#140a0b] transition-all duration-500 md:w-auto md:max-w-none ${
+      className={`group relative w-[84vw] max-w-[380px] shrink-0 cursor-pointer snap-center overflow-hidden rounded-sm border-2 bg-[#140a0b] text-left transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-gold-bright md:w-auto md:max-w-none ${
         isActive
           ? "border-gold-bright shadow-[0_26px_65px_rgba(0,0,0,0.78),0_0_32px_rgba(214,163,75,0.28)]"
           : "border-gold/35 shadow-[0_18px_45px_rgba(0,0,0,0.62)] hover:border-gold/80"
@@ -215,7 +454,7 @@ function ProShowPoster({
           }}
         />
 
-        {/* Rich cinematic scrim for ultra-crisp poster typography */}
+        {/* Rich cinematic scrim */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -255,20 +494,10 @@ function ProShowPoster({
             {show.tagline}
           </p>
 
-          {/* Instagram Link — rendered ONLY when real handle & URL are supplied */}
-          {show.instagramHandle && show.instagramUrl && (
-            <a
-              href={show.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-gold/50 bg-burgundy/65 px-3.5 py-1.5 text-xs font-semibold text-champagne backdrop-blur-sm transition hover:border-gold-bright hover:bg-gold hover:text-charcoal"
-            >
-              <Instagram className="h-3.5 w-3.5" />
-              <span>{show.instagramHandle}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          )}
+          <div className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.18em] text-gold-bright uppercase transition group-hover:gap-2.5">
+            <span>View Details &amp; Socials</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </div>
         </div>
       </div>
 

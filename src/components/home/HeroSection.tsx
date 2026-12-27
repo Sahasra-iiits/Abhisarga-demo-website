@@ -7,6 +7,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Calendar, Compass, MapPin, Sparkles, Ticket } from "lucide-react";
 import { SITE_CONFIG } from "@/data/abhisarga";
 import { PhoenixMark } from "@/components/PhoenixMark";
+import { MagneticTicket } from "@/components/motion/CinemaMotion";
 
 const DUST_PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
@@ -233,13 +234,15 @@ export function HeroSection() {
           transition={{ duration: 0.75, delay: 0.75 }}
           className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row"
         >
-          <Link
-            href="/events"
-            className="ticket-btn w-full bg-gradient-to-r from-gold via-gold-bright to-gold px-8 py-4 text-xs text-charcoal shadow-[0_10px_30px_rgba(214,163,75,0.4)] sm:w-auto"
-          >
-            <Ticket className="h-4 w-4" />
-            Register Now
-          </Link>
+          <MagneticTicket className="w-full sm:w-auto">
+            <Link
+              href="/events"
+              className="ticket-btn w-full bg-gradient-to-r from-gold via-gold-bright to-gold px-8 py-4 text-xs text-charcoal shadow-[0_10px_30px_rgba(214,163,75,0.4)] sm:w-auto"
+            >
+              <Ticket className="h-4 w-4" />
+              Register Now
+            </Link>
+          </MagneticTicket>
           <Link
             href="#about-story"
             className="inline-flex w-full items-center justify-center gap-2 rounded-sm border border-gold/55 bg-charcoal/55 px-8 py-3.5 text-xs font-semibold tracking-[0.18em] text-champagne uppercase backdrop-blur-sm transition hover:border-gold-bright hover:bg-burgundy/60 hover:text-cream sm:w-auto"

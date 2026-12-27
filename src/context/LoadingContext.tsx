@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { GlobalPhoenixLoader } from "@/components/GlobalPhoenixLoader";
 
 interface LoadingContextValue {
@@ -24,13 +25,29 @@ const STATUS_MESSAGES = [
   "Almost ready...",
 ];
 
+const ROUTE_LABELS: Record<string, string> = {
+  "/": "Returning to the theatre...",
+  "/about": "Opening the story reel...",
+  "/events": "Rolling the events filmstrip...",
+  "/sponsors": "Cueing our partners...",
+  "/archive": "Unlocking the film vault...",
+  "/merchandise": "Opening the merch studio...",
+  "/hackathon": "Booting the retro-tech terminal...",
+  "/members": "Loading cast & crew credits...",
+  "/faq": "Flipping to the script notes...",
+  "/contact": "Connecting to the box office...",
+};
+
 /**
- * Smart global loading manager enforcing the 2-second rule:
- * - Operations completing within 2s NEVER flash the full-screen loader.
- * - Operations exceeding 2s smoothly fade in the animated Phoenix loader.
- * - Progress animates smoothly below 100% until stopLoading() completes it to 100%.
+ * Global Phoenix Loader Manager:
+ * 1. Displays the full-screen animated transparent Phoenix loader on EVERY route/path change
+ *    (except initial `/` mount where the interactive Torch & Camera intro plays first).
+ * 2. Also exposes startLoading / setProgress / stopLoading for async data operations.
  */
 export function LoadingProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const prevPathRef = useRef<string | null>(null);
+
   const [visible, setVisible] = useState(false);
   const [progress, setProgressState] = useState(0);
   const [message, setMessage] = useState(STATUS_MESSAGES[0]);
@@ -38,51 +55,72 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   const activeCountRef = useRef(0);
   const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const progTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const msgTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const routeTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  const clearTimers = () => {
+  const clearAsyncTimers = () => {
     if (delayTimerRef.current) clearTimeout(delayTimerRef.current);
     if (progTimerRef.current) clearInterval(progTimerRef.current);
-    if (msgTimerRef.current) clearInterval(msgTimerRef.current);
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     delayTimerRef.current = null;
     progTimerRef.current = null;
-    msgTimerRef.current = null;
     hideTimerRef.current = null;
   };
 
-  useEffect(() => () => clearTimers(), []);
+  const clearRouteTimers = () => {
+    routeTimersRef.current.forEach(clearTimeout);
+    routeTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      clearAsyncTimers();
+      clearRouteTimers();
+    };
+  }, []);
+
+  // Show the animated transparent Phoenix loader on every route/path transition
+  useEffect(() => {
+    if (prevPathRef.current === null) {
+      prevPathRef.current = pathname;
+      return;
+    }
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
+
+    clearRouteTimers();
+    setMessage(ROUTE_LABELS[pathname] ?? "Developing the film...");
+    setProgressState(18);
+    setVisible(true);
+
+    routeTimersRef.current = [
+      setTimeout(() => setProgressState(54), 220),
+      setTimeout(() => setProgressState(84), 480),
+      setTimeout(() => setProgressState(100), 740),
+      setTimeout(() => {
+        setVisible(false);
+        setProgressState(0);
+      }, 1050),
+    ];
+  }, [pathname]);
 
   const startLoading = useCallback((customMsg?: string) => {
     activeCountRef.current += 1;
-    if (activeCountRef.current > 1) return; // Prevent overlapping loaders
+    if (activeCountRef.current > 1) return;
 
-    if (hideTimerRef.current) {
-      clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = null;
-    }
-
+    clearAsyncTimers();
     setMessage(customMsg ?? STATUS_MESSAGES[0]);
     setProgressState(0);
 
-    // Wait 2000ms before showing the loader so fast actions stay instantaneous
     delayTimerRef.current = setTimeout(() => {
       if (activeCountRef.current <= 0) return;
       setVisible(true);
-      setProgressState(12);
+      setProgressState(15);
 
-      // Estimated progress capped at 92% until completion is explicitly signalled
       progTimerRef.current = setInterval(() => {
-        setProgressState((p) => (p < 92 ? Math.min(92, p + Math.max(1, (92 - p) * 0.08)) : p));
-      }, 260);
-
-      let i = 0;
-      msgTimerRef.current = setInterval(() => {
-        i = (i + 1) % STATUS_MESSAGES.length;
-        if (!customMsg) setMessage(STATUS_MESSAGES[i]);
-      }, 1800);
-    }, 2000);
+        setProgressState((p) => (p < 92 ? Math.min(92, p + Math.max(2, (92 - p) * 0.1)) : p));
+      }, 220);
+    }, 600);
   }, []);
 
   const setProgress = useCallback((value: number) => {
@@ -93,19 +131,13 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     activeCountRef.current = Math.max(0, activeCountRef.current - 1);
     if (activeCountRef.current > 0) return;
 
-    if (delayTimerRef.current) {
-      clearTimeout(delayTimerRef.current);
-      delayTimerRef.current = null;
-    }
-    if (progTimerRef.current) clearInterval(progTimerRef.current);
-    if (msgTimerRef.current) clearInterval(msgTimerRef.current);
-
+    clearAsyncTimers();
     if (visible) {
       setProgressState(100);
       hideTimerRef.current = setTimeout(() => {
         setVisible(false);
         setProgressState(0);
-      }, 360);
+      }, 320);
     } else {
       setVisible(false);
       setProgressState(0);
