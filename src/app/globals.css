@@ -148,6 +148,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  overflow: hidden;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -162,8 +163,31 @@ body {
   mask-composite: intersect;
 }
 
+.ticket-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 232, 0.42) 50%,
+    transparent 100%
+  );
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
 .ticket-btn:hover {
   transform: translateY(-2px) scale(1.02);
+}
+
+.ticket-btn:hover::after {
+  transform: translateX(120%) skewX(-18deg);
+}
+
+.ticket-btn:active {
+  transform: translateY(0px) scale(0.97);
 }
 
 /* Vintage marquee sign border with glowing bulbs */

@@ -49,7 +49,7 @@ export function Navbar() {
           <Link href="/" className="group flex items-center gap-2.5">
             <PhoenixMark
               size={44}
-              className="drop-shadow-[0_4px_10px_rgba(214,163,75,0.3)] transition duration-300 group-hover:scale-105"
+              className="drop-shadow-[0_4px_10px_rgba(214,163,75,0.3)] transition duration-300 group-hover:-rotate-6 group-hover:scale-110"
             />
             <div className="leading-none">
               <span className="block font-display text-base tracking-wider text-cream sm:text-lg">
@@ -97,7 +97,7 @@ export function Navbar() {
               href="/events"
               className="ticket-btn hidden bg-gradient-to-r from-gold via-gold-bright to-gold px-5 py-2.5 text-[11px] text-charcoal shadow-[0_6px_20px_rgba(214,163,75,0.35)] sm:inline-flex"
             >
-              <Ticket className="h-3.5 w-3.5" />
+              <Ticket className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-12" />
               Register Now
             </Link>
             <button
