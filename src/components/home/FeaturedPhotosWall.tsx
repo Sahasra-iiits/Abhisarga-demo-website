@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Camera, Film, Heart, Ticket, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Film, Heart, Sparkles, Ticket, X } from "lucide-react";
 import { FEATURED_PHOTOS } from "@/data/abhisarga";
 import type { PhotoWallItem } from "@/types";
+
+const PHOTO_FILTERS = ["All", "Performances", "Cultural Dance", "Pro Shows", "Campus Life"];
 
 function WoodClip() {
   return (
@@ -26,20 +28,60 @@ function BinderClip() {
 }
 
 export function FeaturedPhotosWall() {
-  const [selected, setSelected] = useState<PhotoWallItem | null>(null);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [studioLight, setStudioLight] = useState({ x: 50, y: 40 });
+
+  const selected = selectedIdx !== null ? FEATURED_PHOTOS[selectedIdx] : null;
+
+  const goPrev = useCallback(() => {
+    setSelectedIdx((i) =>
+      i === null ? null : (i - 1 + FEATURED_PHOTOS.length) % FEATURED_PHOTOS.length
+    );
+  }, []);
+
+  const goNext = useCallback(() => {
+    setSelectedIdx((i) =>
+      i === null ? null : (i + 1) % FEATURED_PHOTOS.length
+    );
+  }, []);
+
+  // Keyboard navigation inside the vintage contact-sheet lightbox
+  useEffect(() => {
+    if (selectedIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedIdx(null);
+      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") goNext();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedIdx, goPrev, goNext]);
+
+  const handleWallMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setStudioLight({
+      x: ((e.clientX - rect.left) / rect.width) * 100,
+      y: ((e.clientY - rect.top) / rect.height) * 100,
+    });
+  };
 
   const fairyTop = Array.from({ length: 16 });
   const fairyBottom = Array.from({ length: 14 });
+
+  const isHighlighted = (item: PhotoWallItem) =>
+    activeFilter === "All" || item.category === activeFilter;
 
   return (
     <section
       id="featured-photos"
       className="relative overflow-hidden bg-[#3f0612] pb-20 text-cream"
     >
-      {/* Refined Marquee Header Band blending smoothly from obsidian Pro Shows into Burgundy Wall */}
-      <div className="relative z-20 border-b border-gold/35 bg-gradient-to-b from-[#3f0612] via-[#540a1a] to-[#3f0612] pt-12 pb-6 text-center">
-        <p className="mb-2 text-[10px] font-bold tracking-[0.3em] text-champagne/80 uppercase">
-          Gallery · Vintage Studio Wall
+      {/* Refined Burgundy-to-Gold Header Band */}
+      <div className="relative z-20 border-b border-gold/35 bg-gradient-to-b from-[#3f0612] via-[#540a1a] to-[#3f0612] pt-14 pb-7 text-center">
+        <p className="mb-2 inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-champagne/80 uppercase">
+          <Sparkles className="h-3.5 w-3.5 text-gold-bright" />
+          Gallery · Director’s Darkroom Wall
         </p>
         <h2
           className="font-serif text-4xl font-extrabold italic tracking-wide sm:text-5xl"
@@ -51,12 +93,34 @@ export function FeaturedPhotosWall() {
           Featured Photos
         </h2>
         <p className="mt-1 font-hand text-xl text-champagne/85">
-          Snapshots from the Director’s Wall • Click any frame to enlarge
+          Real moments from Abhisarga ’26 • Hover for depth, click to inspect frame
         </p>
+
+        {/* Interactive Spotlight Filter — dims non-matching prints while illuminating matches */}
+        <div className="mt-5 flex flex-wrap justify-center gap-2 px-4">
+          {PHOTO_FILTERS.map((cat) => {
+            const active = activeFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveFilter(cat)}
+                className={`rounded-full border px-4 py-1 text-[10px] font-bold tracking-[0.18em] uppercase transition ${
+                  active
+                    ? "border-gold-bright bg-gold text-charcoal shadow-[0_0_16px_rgba(242,201,114,0.45)]"
+                    : "border-gold/35 bg-[#2a040b]/70 text-champagne/80 hover:border-gold hover:text-cream"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Deep Burgundy Photo Studio Wall */}
+      {/* Deep Burgundy Photo Studio Wall with subtle cursor-reactive warm studio lamp */}
       <div
+        onMouseMove={handleWallMove}
         className="relative mx-auto max-w-[1380px] px-3 pt-10 sm:px-8 sm:pt-14"
         style={{
           background:
@@ -65,6 +129,15 @@ export function FeaturedPhotosWall() {
       >
         {/* === THE ANTIQUE GOLDEN WIRE PHOTO GRID === */}
         <div className="relative mx-auto rounded-2xl border-[6px] border-[#d6b276] bg-[#36050e]/70 p-5 shadow-[0_28px_70px_rgba(0,0,0,0.72),inset_0_0_50px_rgba(0,0,0,0.65)] photo-wire-grid sm:p-10">
+          {/* Interactive warm overhead studio lamp light */}
+          <div
+            className="pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-300"
+            style={{
+              background: `radial-gradient(460px circle at ${studioLight.x}% ${studioLight.y}%, rgba(242,201,114,0.14), transparent 68%)`,
+            }}
+            aria-hidden="true"
+          />
+
           {/* Glowing Fairy Lights draped along top wire */}
           <div className="pointer-events-none absolute -top-2 left-3 right-3 z-20 flex items-center justify-between">
             {fairyTop.map((_, i) => (
@@ -93,8 +166,7 @@ export function FeaturedPhotosWall() {
             ))}
           </div>
 
-          {/* Decorative Studio Props (matching reference corners) */}
-          {/* Top-left: Vintage Super 8 camera badge */}
+          {/* Decorative Studio Props */}
           <div className="pointer-events-none absolute -left-4 top-10 z-20 hidden flex-col items-center rounded-lg border border-gold/50 bg-[#1a1615]/95 p-2.5 shadow-2xl md:flex">
             <Camera className="h-8 w-8 text-champagne" />
             <span className="mt-1 rounded bg-[#e1aa2c] px-1.5 py-0.5 text-[8px] font-black tracking-wider text-charcoal">
@@ -102,24 +174,24 @@ export function FeaturedPhotosWall() {
             </span>
           </div>
 
-          {/* Top-right: Studio barn-door spotlight glow */}
-          <div className="pointer-events-none absolute -right-3 top-6 z-20 hidden h-28 w-28 rounded-full bg-gold-bright/20 blur-2xl md:block" />
-          <div className="pointer-events-none absolute -right-4 top-10 z-20 hidden items-center gap-1.5 rounded-lg border border-gold/50 bg-[#1a1615]/95 p-2.5 shadow-2xl -rotate-12 md:flex">
+          <div className="pointer-events-none absolute -right-4 top-10 z-20 hidden -rotate-12 items-center gap-1.5 rounded-lg border border-gold/50 bg-[#1a1615]/95 p-2.5 shadow-2xl md:flex">
             <Film className="h-7 w-7 text-gold-bright" />
           </div>
 
-          {/* Bottom-right: Curling film strip accent */}
           <div className="pointer-events-none absolute -bottom-5 -right-2 z-10 hidden h-8 w-44 -rotate-6 rounded border border-gold/60 bg-[#191211]/95 sprocket-strip-h-dark shadow-xl md:block" />
 
-          {/* === SCRAPBOOK COLLAGE LAYOUT (Responsive preservation of hanging aesthetic) === */}
+          {/* === SCRAPBOOK COLLAGE LAYOUT === */}
           <div className="relative z-10 grid grid-cols-1 items-center gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
             {/* Column 1 */}
             <div className="flex flex-col items-center gap-8 lg:col-span-3">
-              {/* Photo 1 */}
-              <PolaroidCard item={FEATURED_PHOTOS[0]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[0]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[0])}
+                onSelect={() => setSelectedIdx(0)}
+              />
 
-              {/* Handwritten Sticky Note: Director's Cut */}
-              <div
+              <motion.div
+                whileHover={{ scale: 1.06, rotate: 0 }}
                 style={{ ["--base-tilt" as string]: "-6deg" }}
                 className="animate-sway relative w-40 rounded-[2px] border border-[#c9a35f] bg-[#f2d699] px-4 py-5 text-center shadow-[0_14px_26px_rgba(0,0,0,0.45)]"
               >
@@ -128,16 +200,19 @@ export function FeaturedPhotosWall() {
                   Director’s Cut
                 </p>
                 <div className="mx-auto mt-2 h-0.5 w-16 bg-burgundy/60" />
-              </div>
+              </motion.div>
 
-              {/* Photo 7 */}
-              <PolaroidCard item={FEATURED_PHOTOS[6]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[6]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[6])}
+                onSelect={() => setSelectedIdx(6)}
+              />
             </div>
 
             {/* Column 2 */}
             <div className="flex flex-col items-center gap-8 lg:col-span-3">
-              {/* Torn parchment note */}
-              <div
+              <motion.div
+                whileHover={{ scale: 1.06, rotate: 0 }}
                 style={{ ["--base-tilt" as string]: "2deg" }}
                 className="animate-sway relative w-40 border border-[#d6b782] bg-[#f2dfba] px-4 py-6 text-center shadow-[0_14px_24px_rgba(0,0,0,0.42)]"
               >
@@ -147,13 +222,16 @@ export function FeaturedPhotosWall() {
                   <br />
                   Frames
                 </p>
-              </div>
+              </motion.div>
 
-              {/* Photo 2 */}
-              <PolaroidCard item={FEATURED_PHOTOS[1]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[1]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[1])}
+                onSelect={() => setSelectedIdx(1)}
+              />
 
-              {/* Checklist Note (inspired by reference bottom-left note) */}
-              <div
+              <motion.div
+                whileHover={{ scale: 1.06, rotate: 0 }}
                 style={{ ["--base-tilt" as string]: "-4deg" }}
                 className="animate-sway relative w-44 rounded-[2px] border border-[#d4b072] bg-[#f5dfaf] px-4 py-4 shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
               >
@@ -164,15 +242,17 @@ export function FeaturedPhotosWall() {
                   <li>☑ Lights</li>
                   <li>☑ Abhisarga ’27</li>
                 </ul>
-              </div>
+              </motion.div>
             </div>
 
-            {/* Column 3 (Centerpiece Tall Frame + Tickets) */}
+            {/* Column 3 (Centerpiece) */}
             <div className="flex flex-col items-center gap-7 lg:col-span-3">
-              {/* Tall Centerpiece Polaroid */}
-              <PolaroidCard item={FEATURED_PHOTOS[2]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[2]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[2])}
+                onSelect={() => setSelectedIdx(2)}
+              />
 
-              {/* Vintage Tickets decorative prop */}
               <div className="flex items-center justify-center gap-2">
                 <div className="-rotate-12 rounded-sm border border-burgundy/60 bg-gold px-3 py-1.5 text-[9px] font-black tracking-widest text-burgundy shadow-md">
                   <span className="inline-flex items-center gap-1">
@@ -184,14 +264,19 @@ export function FeaturedPhotosWall() {
                 </div>
               </div>
 
-              {/* Photo 5 */}
-              <PolaroidCard item={FEATURED_PHOTOS[4]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[4]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[4])}
+                onSelect={() => setSelectedIdx(4)}
+              />
             </div>
 
             {/* Column 4 */}
             <div className="flex flex-col items-center gap-7 lg:col-span-3">
-              {/* Mini Clapperboard prop */}
-              <div className="relative w-44 rotate-3 overflow-hidden rounded border-2 border-gold/60 bg-[#1a1716] shadow-2xl">
+              <motion.div
+                whileHover={{ rotate: -2, scale: 1.04 }}
+                className="relative w-44 rotate-3 overflow-hidden rounded border-2 border-gold/60 bg-[#1a1716] shadow-2xl"
+              >
                 <div
                   className="h-3.5 w-full"
                   style={{
@@ -210,48 +295,81 @@ export function FeaturedPhotosWall() {
                     <span className="block text-gold">Roll</span>IIIT
                   </div>
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Photo 4 */}
-              <PolaroidCard item={FEATURED_PHOTOS[3]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[3]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[3])}
+                onSelect={() => setSelectedIdx(3)}
+              />
 
-              {/* Photo 6 */}
-              <PolaroidCard item={FEATURED_PHOTOS[5]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[5]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[5])}
+                onSelect={() => setSelectedIdx(5)}
+              />
 
-              {/* Photo 8 */}
-              <PolaroidCard item={FEATURED_PHOTOS[7]} onSelect={setSelected} />
+              <PolaroidCard
+                item={FEATURED_PHOTOS[7]}
+                dimmed={!isHighlighted(FEATURED_PHOTOS[7])}
+                onSelect={() => setSelectedIdx(7)}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Full-Screen Vintage Lightbox Viewer */}
+      {/* Full-Screen Vintage Darkroom Lightbox with Next / Prev & Keyboard Navigation */}
       <AnimatePresence>
-        {selected && (
+        {selected && selectedIdx !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
-            className="fixed inset-0 z-[150] flex items-center justify-center bg-black/88 p-4 backdrop-blur-md"
+            onClick={() => setSelectedIdx(null)}
+            className="fixed inset-0 z-[150] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
             role="dialog"
             aria-label={selected.alt}
           >
+            {/* Prev Arrow */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                goPrev();
+              }}
+              aria-label="Previous photo"
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-[#1c1012]/90 text-gold-bright transition hover:border-gold-bright hover:bg-gold hover:text-charcoal sm:mr-5 sm:inline-flex"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+
             <motion.div
-              initial={{ scale: 0.88, y: 18, opacity: 0 }}
+              key={selected.id}
+              initial={{ scale: 0.9, y: 14, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.92, y: 12, opacity: 0 }}
+              exit={{ scale: 0.94, y: -10, opacity: 0 }}
+              transition={{ duration: 0.28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl rounded-sm border-4 border-gold/60 bg-cream p-3 pb-6 text-charcoal shadow-[0_30px_90px_rgba(0,0,0,0.85)] sm:p-4 sm:pb-7"
+              className="relative w-full max-w-2xl rounded-sm border-4 border-gold/65 bg-cream p-3 pb-6 text-charcoal shadow-[0_30px_90px_rgba(0,0,0,0.88)] sm:p-4 sm:pb-7"
             >
               <button
                 type="button"
-                onClick={() => setSelected(null)}
+                onClick={() => setSelectedIdx(null)}
                 className="absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full border-2 border-gold bg-burgundy text-cream shadow-lg transition hover:scale-110"
                 aria-label="Close photo viewer"
               >
                 <X className="h-4 w-4" />
               </button>
+
+              <div className="mb-2 flex items-center justify-between px-1 font-mono text-[10px] font-bold tracking-[0.2em] text-burgundy/75 uppercase">
+                <span>
+                  FRAME {String(selectedIdx + 1).padStart(2, "0")} /{" "}
+                  {String(FEATURED_PHOTOS.length).padStart(2, "0")}
+                </span>
+                <span>{selected.category}</span>
+              </div>
+
               <div className="relative aspect-[16/11] w-full overflow-hidden bg-charcoal">
                 <Image
                   src={selected.src}
@@ -266,12 +384,25 @@ export function FeaturedPhotosWall() {
                     {selected.caption}
                   </p>
                   <p className="text-[11px] font-semibold tracking-[0.2em] text-charcoal/60 uppercase">
-                    {selected.category} • Sample Preview Photo
+                    Abhisarga ’26 Archive • Use ← → keys to browse
                   </p>
                 </div>
                 <Heart className="h-5 w-5 text-burgundy/70" />
               </div>
             </motion.div>
+
+            {/* Next Arrow */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                goNext();
+              }}
+              aria-label="Next photo"
+              className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-[#1c1012]/90 text-gold-bright transition hover:border-gold-bright hover:bg-gold hover:text-charcoal sm:ml-5 sm:inline-flex"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -281,10 +412,12 @@ export function FeaturedPhotosWall() {
 
 function PolaroidCard({
   item,
+  dimmed,
   onSelect,
 }: {
   item: PhotoWallItem;
-  onSelect: (p: PhotoWallItem) => void;
+  dimmed: boolean;
+  onSelect: () => void;
 }) {
   const aspectClass =
     item.aspect === "tall"
@@ -298,11 +431,12 @@ function PolaroidCard({
   return (
     <motion.button
       type="button"
-      onClick={() => onSelect(item)}
+      onClick={onSelect}
       style={{ ["--base-tilt" as string]: `${item.tilt}deg` }}
-      whileHover={{ scale: 1.07, rotate: 0, zIndex: 30 }}
+      whileHover={{ scale: 1.09, rotate: 0, zIndex: 30, y: -6 }}
+      animate={{ opacity: dimmed ? 0.3 : 1, filter: dimmed ? "grayscale(0.7)" : "grayscale(0)" }}
       transition={{ type: "spring", stiffness: 320, damping: 22 }}
-      className="animate-sway group relative w-full max-w-[230px] cursor-pointer rounded-[2px] bg-[#f5e9d3] p-2.5 pb-6 text-left shadow-[0_16px_34px_rgba(0,0,0,0.58)] ring-1 ring-gold/25 transition-shadow hover:shadow-[0_0_32px_rgba(242,201,114,0.6),0_24px_48px_rgba(0,0,0,0.7)]"
+      className="animate-sway group relative w-full max-w-[230px] cursor-pointer rounded-[2px] bg-[#f5e9d3] p-2.5 pb-6 text-left shadow-[0_16px_34px_rgba(0,0,0,0.58)] ring-1 ring-gold/25 transition-shadow hover:shadow-[0_0_38px_rgba(242,201,114,0.68),0_26px_52px_rgba(0,0,0,0.75)]"
     >
       {item.clipType === "binder" ? <BinderClip /> : <WoodClip />}
       <div className={`relative w-full overflow-hidden bg-charcoal ${aspectClass}`}>
