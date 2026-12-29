@@ -63,7 +63,7 @@ export function CinemaAmbienceToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-[#191211]/85 px-3.5 py-2 text-[10px] font-semibold tracking-[0.18em] text-champagne uppercase shadow-lg backdrop-blur-md transition hover:border-gold hover:text-gold-bright"
+      className="fixed bottom-5 left-16 z-40 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-[#191211]/85 px-3.5 py-2 text-[10px] font-semibold tracking-[0.18em] text-champagne uppercase shadow-lg backdrop-blur-md transition hover:border-gold hover:text-gold-bright sm:left-16"
       title={playing ? "Mute projector ambience" : "Enable subtle projector ambience"}
       aria-pressed={playing}
     >

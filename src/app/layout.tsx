@@ -15,6 +15,7 @@ import { CinemaAmbienceToggle } from "@/components/CinemaAmbienceToggle";
 import { ScrollProgressReel } from "@/components/ScrollProgressReel";
 import { PageTransition } from "@/components/PageTransition";
 import { LoadingProvider } from "@/context/LoadingContext";
+import { Agentation } from "agentation";
 
 const alfaSlab = Alfa_Slab_One({
   subsets: ["latin"],
@@ -80,6 +81,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <CinemaAmbienceToggle />
+          {process.env.NODE_ENV === "development" && <Agentation />}
         </LoadingProvider>
       </body>
     </html>

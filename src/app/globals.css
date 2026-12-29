@@ -117,12 +117,15 @@ body {
   background-image: repeating-linear-gradient(
     to right,
     transparent 0px,
-    transparent 10px,
-    rgba(214, 163, 75, 0.9) 10px,
-    rgba(214, 163, 75, 0.9) 28px,
-    transparent 28px,
-    transparent 42px
+    transparent 12px,
+    rgba(214, 163, 75, 0.85) 12px,
+    rgba(214, 163, 75, 0.85) 30px,
+    transparent 30px,
+    transparent 44px
   );
+  background-size: 44px 10px;
+  background-repeat: repeat-x;
+  background-position: center;
 }
 
 .sprocket-column {

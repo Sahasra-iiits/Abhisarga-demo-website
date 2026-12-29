@@ -41,7 +41,7 @@ export function Navbar() {
         className={`fixed left-0 right-0 top-0 z-50 transition-all duration-500 ${
           scrolled
             ? "border-b border-gold/25 bg-[#14090b]/90 py-3 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-md"
-            : "bg-gradient-to-b from-black/70 via-black/30 to-transparent py-5"
+            : "bg-gradient-to-b from-black/85 via-black/45 to-transparent py-5"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
