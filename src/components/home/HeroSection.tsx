@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin, Ticket } from "lucide-react";
 import { SITE_CONFIG } from "@/data/abhisarga";
+import { MagneticTicket } from "@/components/motion/CinemaMotion";
 
 const DUST_PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
@@ -210,12 +212,36 @@ export function HeroSection() {
           </span>
         </motion.div>
 
+        {/* Hero Action CTAs moved from FinalCTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.62 }}
+          className="mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row"
+        >
+          <MagneticTicket>
+            <Link
+              href="/events"
+              className="ticket-btn bg-gradient-to-r from-gold via-gold-bright to-gold px-9 py-3.5 text-xs text-charcoal shadow-[0_12px_32px_rgba(214,163,75,0.42)]"
+            >
+              <Ticket className="h-4 w-4" />
+              Register Now
+            </Link>
+          </MagneticTicket>
+          <Link
+            href="/sponsors"
+            className="inline-flex items-center justify-center rounded-sm border border-gold/60 bg-charcoal/55 px-8 py-3.5 text-xs font-bold tracking-[0.2em] text-champagne uppercase backdrop-blur-sm transition hover:border-gold-bright hover:text-cream"
+          >
+            Sponsor the Fest
+          </Link>
+        </motion.div>
+
         {/* Venue footer note */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.7 }}
-          className="mt-8 flex items-center justify-center gap-2 text-[11px] tracking-[0.22em] text-champagne/70 uppercase"
+          transition={{ delay: 0.78 }}
+          className="mt-6 flex items-center justify-center gap-2 text-[11px] tracking-[0.22em] text-champagne/70 uppercase"
         >
           <MapPin className="h-3.5 w-3.5 text-gold" />
           <span>{SITE_CONFIG.location}</span>

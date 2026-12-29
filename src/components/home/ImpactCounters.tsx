@@ -61,35 +61,54 @@ function AnimatedCounter({
 
 export function ImpactCounters() {
   return (
-    <section className="bg-burgundy-textured relative flex min-h-[calc(100vh-4rem)] w-full flex-col justify-center overflow-hidden py-20 text-cream sm:py-24">
-      {/* Subtle top gold film seam separating from parchment About section */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-transparent via-gold/75 to-transparent" />
+    <section
+      className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col justify-center overflow-hidden py-20 text-charcoal sm:py-24"
+      style={{
+        background:
+          "radial-gradient(ellipse at 50% 42%, #f0ca7d 0%, #dfb25c 52%, #b98532 100%)",
+      }}
+    >
+      {/* Subtle top burgundy seam separating from About section */}
+      <div className="pointer-events-none absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-transparent via-burgundy/65 to-transparent" />
 
-      {/* Clean dark vignette for crisp ticket contrast */}
+      {/* Subtle vintage paper grain overlay matching Sponsors section */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 opacity-20"
         style={{
-          background:
-            "radial-gradient(ellipse at 50% 45%, rgba(75,7,20,0.12) 0%, rgba(40,4,10,0.62) 70%, rgba(24,2,6,0.9) 100%)",
+          backgroundImage:
+            "repeating-linear-gradient(0deg, rgba(25,18,14,0.06) 0px, rgba(25,18,14,0.06) 1px, transparent 1px, transparent 5px)",
         }}
         aria-hidden="true"
       />
 
-      {/* Subtle warm theatre spotlight illuminating behind the heading */}
+      {/* Decorative hanging curled vertical film strips matching Sponsors section */}
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 18%, rgba(242,201,114,0.22) 0%, transparent 52%)",
-        }}
+        className="pointer-events-none absolute -top-4 left-[8%] hidden h-32 w-10 rotate-6 flex-col justify-between rounded-b border-x-2 border-b-2 border-[#191512] bg-[#1b1210]/90 px-1 py-2 shadow-[0_14px_26px_rgba(0,0,0,0.38)] md:flex"
         aria-hidden="true"
-      />
+      >
+        <div className="h-full w-full sprocket-column !gap-2 !py-0 items-center">
+          <span className="h-2.5 w-4 rounded-[1px] bg-[#dfb25c]" />
+          <span className="h-2.5 w-4 rounded-[1px] bg-[#dfb25c]" />
+          <span className="h-2.5 w-4 rounded-[1px] bg-[#dfb25c]" />
+          <span className="h-2.5 w-4 rounded-[1px] bg-[#dfb25c]" />
+        </div>
+      </div>
+      <div
+        className="pointer-events-none absolute -top-4 right-[9%] hidden h-28 w-10 -rotate-6 flex-col justify-between rounded-b border-x-2 border-b-2 border-[#191512] bg-[#1b1210]/90 px-1 py-2 shadow-[0_14px_26px_rgba(0,0,0,0.38)] md:flex"
+        aria-hidden="true"
+      >
+        <div className="h-full w-full sprocket-column !gap-2 !py-0 items-center">
+          <span className="h-2.5 w-4 rounded-[1px] bg-[#dfb25c]" />
+          <span className="h-2.5 w-4 rounded-[1px] bg-[#dfb25c]" />
+          <span className="h-2.5 w-4 rounded-[1px] bg-[#dfb25c]" />
+        </div>
+      </div>
 
-      {/* Ornate antique-gold Art Deco corner brackets */}
-      <div className="pointer-events-none absolute left-5 top-8 h-12 w-12 border-l-2 border-t-2 border-gold/45 sm:left-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
-      <div className="pointer-events-none absolute right-5 top-8 h-12 w-12 border-r-2 border-t-2 border-gold/45 sm:right-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-12 left-5 h-12 w-12 border-b-2 border-l-2 border-gold/45 sm:bottom-14 sm:left-10 sm:h-16 sm:w-16" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-12 right-5 h-12 w-12 border-b-2 border-r-2 border-gold/45 sm:bottom-14 sm:right-10 sm:h-16 sm:w-16" aria-hidden="true" />
+      {/* Ornate deep-burgundy Art Deco corner brackets */}
+      <div className="pointer-events-none absolute left-5 top-8 h-12 w-12 border-l-2 border-t-2 border-burgundy/40 sm:left-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
+      <div className="pointer-events-none absolute right-5 top-8 h-12 w-12 border-r-2 border-t-2 border-burgundy/40 sm:right-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
+      <div className="pointer-events-none absolute bottom-12 left-5 h-12 w-12 border-b-2 border-l-2 border-burgundy/40 sm:bottom-14 sm:left-10 sm:h-16 sm:w-16" aria-hidden="true" />
+      <div className="pointer-events-none absolute bottom-12 right-5 h-12 w-12 border-b-2 border-r-2 border-burgundy/40 sm:bottom-14 sm:right-10 sm:h-16 sm:w-16" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Cinematic heading reveal */}
@@ -100,17 +119,17 @@ export function ImpactCounters() {
           transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
           className="mb-14 text-center"
         >
-          <div className="mb-4 flex items-center justify-center gap-3 text-[10px] text-gold-bright" aria-hidden="true">
-            <span className="h-px w-12 bg-gradient-to-r from-transparent to-gold/75 sm:w-20" />
+          <div className="mb-4 flex items-center justify-center gap-3 text-[10px] text-burgundy" aria-hidden="true">
+            <span className="h-px w-12 bg-gradient-to-r from-transparent to-burgundy/75 sm:w-20" />
             <span>◆</span>
-            <span className="tracking-[0.34em] text-champagne uppercase">Box Office Legacy</span>
+            <span className="font-bold tracking-[0.34em] text-burgundy uppercase">Box Office Legacy</span>
             <span>◆</span>
-            <span className="h-px w-12 bg-gradient-to-l from-transparent to-gold/75 sm:w-20" />
+            <span className="h-px w-12 bg-gradient-to-l from-transparent to-burgundy/75 sm:w-20" />
           </div>
-          <h2 className="font-display text-4xl tracking-wide gold-text-gradient drop-shadow-[0_6px_24px_rgba(0,0,0,0.72)] sm:text-5xl md:text-6xl">
+          <h2 className="font-display text-4xl tracking-wide text-[#1a1310] drop-shadow-[0_2px_0_rgba(255,235,180,0.55)] sm:text-5xl md:text-6xl">
             ABHISARGA ’26 BENCHMARK
           </h2>
-          <p className="mt-4 text-xs font-semibold tracking-[0.26em] text-champagne/90 uppercase sm:text-sm">
+          <p className="mt-4 text-xs font-bold tracking-[0.26em] text-burgundy uppercase sm:text-sm">
             March 26–28, 2026 • Previous Edition Results
           </p>
         </motion.div>
@@ -144,18 +163,18 @@ export function ImpactCounters() {
                 style={{
                   transformStyle: "preserve-3d",
                   backgroundImage:
-                    "radial-gradient(ellipse at 50% 0%, rgba(214,163,75,0.09) 0%, transparent 65%), repeating-linear-gradient(0deg, rgba(245,235,215,0.018) 0px, rgba(245,235,215,0.018) 1px, transparent 1px, transparent 4px)",
+                    "radial-gradient(ellipse at 50% 0%, rgba(214,163,75,0.12) 0%, transparent 65%), repeating-linear-gradient(0deg, rgba(245,235,215,0.018) 0px, rgba(245,235,215,0.018) 1px, transparent 1px, transparent 4px)",
                 }}
-                className="group relative flex min-w-0 flex-col items-center justify-center rounded-sm border-2 border-dashed border-gold/60 bg-[#1a070b]/92 px-3.5 py-8 text-center shadow-[0_20px_44px_rgba(0,0,0,0.62),0_4px_10px_rgba(0,0,0,0.4)] transition-colors duration-300 hover:border-gold-bright hover:shadow-[0_26px_54px_rgba(0,0,0,0.72),0_0_26px_rgba(242,201,114,0.28)]"
+                className="group relative flex min-w-0 flex-col items-center justify-center rounded-sm border-2 border-dashed border-gold/65 bg-[#1b1210]/95 px-3.5 py-8 text-center text-cream shadow-[0_20px_44px_rgba(26,19,16,0.42),0_4px_10px_rgba(0,0,0,0.3)] transition-colors duration-300 hover:border-gold-bright hover:shadow-[0_26px_54px_rgba(26,19,16,0.52),0_0_26px_rgba(242,201,114,0.45)]"
               >
-                {/* Decorative ticket stub side notches */}
-                <span className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[#3f0612] shadow-inner" />
-                <span className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[#3f0612] shadow-inner" />
+                {/* Decorative ticket stub side notches blending with warm gold backdrop */}
+                <span className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[#d8aa56] shadow-inner" />
+                <span className="absolute -right-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[#d8aa56] shadow-inner" />
 
                 {/* Top admission stamp + serial number */}
                 <div className="mb-3 flex w-full items-center justify-between px-1 font-mono text-[8px] font-bold tracking-[0.2em] text-gold/65 uppercase">
                   <span>{serial}</span>
-                  <span className="rounded-[2px] border border-gold/35 bg-burgundy/55 px-1.5 py-0.5 text-[7px] text-gold-bright">
+                  <span className="rounded-[2px] border border-gold/35 bg-burgundy/65 px-1.5 py-0.5 text-[7px] text-gold-bright">
                     ★ 0{idx + 1}
                   </span>
                 </div>
@@ -192,13 +211,13 @@ export function ImpactCounters() {
           transition={{ duration: 0.6, delay: 0.25 }}
           className="mt-14 text-center"
         >
-          <span className="inline-block -rotate-2 rounded-sm border-2 border-dashed border-gold/45 bg-[#1b080c]/60 px-5 py-1.5 font-hand text-xl text-gold-bright/95 shadow-lg">
+          <span className="inline-block -rotate-2 rounded-sm border-2 border-dashed border-burgundy/65 bg-[#1b1210]/90 px-5 py-1.5 font-hand text-xl text-gold-bright shadow-lg">
             Housefull Celebration · Setting the Stage for 2027
           </span>
         </motion.div>
       </div>
 
-      {/* Bottom perforated 35mm film transition into obsidian Pro Shows theatre */}
+      {/* Bottom perforated 35mm film transition into burgundy Pro Shows */}
       <div className="pointer-events-none absolute bottom-0 left-0 right-0 flex h-7 items-center gap-6 overflow-hidden border-y border-gold/30 bg-[#0d0a09] px-3">
         {Array.from({ length: 48 }).map((_, i) => (
           <span

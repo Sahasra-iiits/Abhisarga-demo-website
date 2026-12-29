@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Clock, Film, MapPin } from "lucide-react";
+import { Clock, Film, MapPin } from "lucide-react";
 import { SCREENPLAY_DAYS, type ScreenplayCategory, type ScreenplayEvent } from "@/data/screenplay";
 
 const CATEGORY_COLORS: Record<ScreenplayCategory, string> = {
@@ -106,9 +105,6 @@ export function TimelinePreview() {
           <h2 className="mt-3 font-display text-4xl tracking-wide gold-text-gradient sm:text-5xl md:text-6xl">
             THE THREE-DAY SCREENPLAY
           </h2>
-          <p className="mt-3 font-serif text-base italic text-champagne/85 sm:text-lg">
-            Every moment has a story. Every day has a scene.
-          </p>
         </div>
 
         {/* Day Chapter Selectors */}
@@ -299,25 +295,6 @@ export function TimelinePreview() {
               ))}
             </motion.div>
           </AnimatePresence>
-        </div>
-
-        {/* Closing Movie-Credit Note & Link to Full Events Page */}
-        <div className="mt-10 border-t border-gold/25 pt-10 text-center">
-          <p className="font-hand text-2xl text-gold-bright sm:text-3xl">
-            {activeDay === 3
-              ? "FIN. — Curtain Call at Abhisarga 2027"
-              : "To be continued in the next act…"}
-          </p>
-          <p className="mt-2 text-xs text-cream/60">
-            Schedule entries above are sample placeholders. Official timings and venues will update here once announced.
-          </p>
-          <Link
-            href="/events"
-            className="ticket-btn mt-6 inline-flex bg-gradient-to-r from-gold via-gold-bright to-gold px-8 py-3.5 text-xs text-charcoal shadow-xl"
-          >
-            Explore All Events
-            <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
       </div>
     </section>

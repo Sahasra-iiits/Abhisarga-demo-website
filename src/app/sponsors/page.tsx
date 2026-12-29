@@ -40,10 +40,9 @@ export default function SponsorsPage() {
         <h1 className="mt-3 font-display text-4xl leading-tight tracking-wide gold-text-gradient sm:text-6xl">
           BECOME PART OF THE SHOW.
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl font-serif text-base leading-relaxed text-cream/80 sm:text-lg">
-          Partner with {SITE_CONFIG.institute} for {SITE_CONFIG.dates} and put your
-          brand center stage before 3500+ students, innovators, and future leaders from
-          70+ institutes across India.
+        <p className="mx-auto mt-4 max-w-xl font-serif text-base leading-relaxed text-cream/80 sm:text-lg">
+          Partner with IIIT Sri City for March 11–13, 2027 and reach 3,500+ students
+          across 70+ institutes.
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -79,9 +78,6 @@ export default function SponsorsPage() {
             </div>
           ))}
         </div>
-        <p className="mt-2 text-[11px] text-champagne/60">
-          Verified Abhisarga ’26 edition outcomes (official sponsorship brochure).
-        </p>
       </section>
 
       {/* Sponsorship Tiers */}
@@ -235,29 +231,45 @@ export default function SponsorsPage() {
           PREVIOUS SPONSORS &amp; PARTNERS
         </h2>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {PREVIOUS_SPONSORS.map((sp) => (
-            <div
-              key={sp.name}
-              className="flex flex-col items-center justify-center gap-2 rounded-sm border border-gold/25 bg-[#1b1212] px-3 py-4 transition hover:border-gold"
-            >
-              {sp.logo && (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 p-1.5 shadow-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={sp.logo}
-                    alt={`${sp.name} logo`}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-              )}
-              <span className="font-serif text-sm font-bold text-cream">
-                {sp.name}
-              </span>
-              <span className="text-[9px] tracking-wider text-gold/75 uppercase">
-                {sp.tier}
-              </span>
-            </div>
-          ))}
+          {PREVIOUS_SPONSORS.map((sp) => {
+            const initials = sp.name
+              .replace(/[^a-zA-Z0-9\s]/g, "")
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((w) => w[0]?.toUpperCase() ?? "")
+              .join("");
+            return (
+              <div
+                key={sp.name}
+                className="flex flex-col items-center justify-center gap-2 rounded-sm border border-gold/25 bg-[#1b1212] px-3 py-4 transition hover:border-gold"
+              >
+                {sp.logo ? (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 p-1.5 shadow-sm">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sp.logo}
+                      alt={`${sp.name} logo`}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/60 bg-gradient-to-br from-burgundy via-[#4b0714] to-[#23060c] font-display text-xs tracking-wider text-gold-bright shadow-sm"
+                    aria-hidden="true"
+                  >
+                    {initials}
+                  </div>
+                )}
+                <span className="font-serif text-sm font-bold text-cream">
+                  {sp.name}
+                </span>
+                <span className="text-[9px] tracking-wider text-gold/75 uppercase">
+                  {sp.tier}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </section>
 

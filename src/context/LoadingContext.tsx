@@ -27,7 +27,6 @@ const STATUS_MESSAGES = [
 
 const ROUTE_LABELS: Record<string, string> = {
   "/": "Returning to the theatre...",
-  "/about": "Opening the story reel...",
   "/events": "Rolling the events filmstrip...",
   "/sponsors": "Cueing our partners...",
   "/archive": "Unlocking the film vault...",

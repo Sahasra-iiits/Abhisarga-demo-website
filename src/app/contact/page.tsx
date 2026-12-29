@@ -7,7 +7,23 @@ import { SITE_CONFIG } from "@/data/abhisarga";
 import { MarqueeHeading } from "@/components/MarqueeHeading";
 
 export default function ContactPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [topic, setTopic] = useState("Sponsorship & Partnerships");
+  const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+
+  const buildMailtoUrl = () => {
+    const subject = `[Abhisarga 2027 — ${topic}] Inquiry from ${name.trim()}`;
+    const body = [
+      `Name: ${name.trim()}`,
+      `Email: ${email.trim()}`,
+      `Topic: ${topic}`,
+      "",
+      message.trim(),
+    ].join("\n");
+    return `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-cinema-dark pt-28 pb-24 text-cream">
@@ -106,35 +122,48 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Message Form (client-side preview ready for backend/Firestore hookup) */}
+          {/* Email Inquiry Form */}
           <div className="rounded-sm border-2 border-gold/40 bg-parchment-textured p-6 text-charcoal sm:p-8 lg:col-span-7">
             <h2 className="font-serif text-2xl font-bold text-burgundy">
-              Send a Telegram
+              Send an Email
             </h2>
             <p className="mt-1 text-xs text-charcoal/70">
-              Demo inquiry form — ready to wire into Firebase Firestore or email API.
+              Opens your email app pre-filled to {SITE_CONFIG.email}.
             </p>
 
             {sent ? (
               <div className="mt-8 rounded-sm border-2 border-dashed border-burgundy/50 bg-cream p-8 text-center">
                 <p className="font-hand text-3xl font-bold text-burgundy">
-                  Message Noted!
+                  Email Draft Ready!
                 </p>
                 <p className="mt-2 text-sm text-charcoal/80">
-                  For immediate responses, please email{" "}
+                  Your mail client should have opened. If not,{" "}
                   <a
-                    href={`mailto:${SITE_CONFIG.email}`}
+                    href={buildMailtoUrl()}
                     className="font-bold text-burgundy underline"
                   >
-                    {SITE_CONFIG.email}
+                    click here to open the pre-filled email
                   </a>
                   .
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSent(false);
+                    setName("");
+                    setEmail("");
+                    setMessage("");
+                  }}
+                  className="mt-5 rounded-sm border border-burgundy/40 px-4 py-2 text-[11px] font-bold tracking-[0.18em] text-burgundy uppercase transition hover:bg-burgundy hover:text-cream"
+                >
+                  Send Another Email
+                </button>
               </div>
             ) : (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  window.location.href = buildMailtoUrl();
                   setSent(true);
                 }}
                 className="mt-6 space-y-4"
@@ -147,6 +176,8 @@ export default function ContactPage() {
                     <input
                       required
                       type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       placeholder="Your name"
                       className="mt-1 w-full rounded-sm border border-burgundy/35 bg-cream px-3 py-2.5 text-sm outline-none focus:border-burgundy"
                     />
@@ -158,6 +189,8 @@ export default function ContactPage() {
                     <input
                       required
                       type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       className="mt-1 w-full rounded-sm border border-burgundy/35 bg-cream px-3 py-2.5 text-sm outline-none focus:border-burgundy"
                     />
@@ -167,7 +200,11 @@ export default function ContactPage() {
                   <label className="text-[11px] font-bold tracking-wider text-burgundy uppercase">
                     Topic
                   </label>
-                  <select className="mt-1 w-full rounded-sm border border-burgundy/35 bg-cream px-3 py-2.5 text-sm outline-none focus:border-burgundy">
+                  <select
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                    className="mt-1 w-full rounded-sm border border-burgundy/35 bg-cream px-3 py-2.5 text-sm outline-none focus:border-burgundy"
+                  >
                     <option>Sponsorship &amp; Partnerships</option>
                     <option>Event Registration</option>
                     <option>Hackathon</option>
@@ -182,6 +219,8 @@ export default function ContactPage() {
                   <textarea
                     required
                     rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
                     placeholder="Write your message here..."
                     className="mt-1 w-full rounded-sm border border-burgundy/35 bg-cream px-3 py-2.5 text-sm outline-none focus:border-burgundy"
                   />

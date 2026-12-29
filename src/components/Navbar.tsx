@@ -9,7 +9,6 @@ import { PhoenixMark } from "./PhoenixMark";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/events", label: "Events" },
   { href: "/sponsors", label: "Sponsors" },
   { href: "/archive", label: "Archive" },

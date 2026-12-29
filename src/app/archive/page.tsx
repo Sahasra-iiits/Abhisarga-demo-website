@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Film, Mic, Trophy } from "lucide-react";
 import { ARCHIVE_EDITIONS } from "@/data/abhisarga";
 import { MarqueeHeading } from "@/components/MarqueeHeading";
+import { FeaturedPhotosWall } from "@/components/home/FeaturedPhotosWall";
 
 const MEDIA_CATS = [
   "All",
@@ -32,7 +33,7 @@ export default function ArchivePage() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-cinema-dark pt-28 pb-24 text-cream">
       {/* Subtle fiery amber-gold cinema reel backdrop for the archive vault */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden" aria-hidden="true">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[420px] overflow-hidden" aria-hidden="true">
         <Image
           src="/assets/cinema-reel-bg.jpg"
           alt=""
@@ -42,38 +43,38 @@ export default function ArchivePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#140f0d]/55 via-[#140f0d]/70 to-[#140f0d]" />
       </div>
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
-        <MarqueeHeading
-          title="THE FILM ARCHIVE"
-          subtitle="Previous Editions Vault"
-        />
-        <p className="mx-auto mt-5 max-w-2xl font-serif text-base text-cream/75">
-          Step into our archive room of past reels, guest talks, hackathons, and
-          unforgettable campus nights.
-        </p>
+        <div className="flex justify-center">
+          <MarqueeHeading
+            title="THE FILM ARCHIVE"
+            subtitle="Previous Editions Vault"
+          />
+        </div>
 
         {/* Edition Switcher */}
-        <div className="mt-8 inline-flex rounded-sm border border-gold/45 bg-[#1b0b0e] p-1">
-          {ARCHIVE_EDITIONS.map((ed) => (
-            <button
-              key={ed.year}
-              type="button"
-              onClick={() => {
-                setSelectedYear(ed.year);
-                setCat("All");
-              }}
-              className={`px-6 py-2.5 text-xs font-bold tracking-[0.22em] uppercase transition ${
-                selectedYear === ed.year
-                  ? "bg-gold text-charcoal"
-                  : "text-champagne hover:text-cream"
-              }`}
-            >
-              {ed.title}
-            </button>
-          ))}
+        <div className="mt-8 flex justify-center">
+          <div className="inline-flex rounded-sm border border-gold/45 bg-[#1b0b0e] p-1">
+            {ARCHIVE_EDITIONS.map((ed) => (
+              <button
+                key={ed.year}
+                type="button"
+                onClick={() => {
+                  setSelectedYear(ed.year);
+                  setCat("All");
+                }}
+                className={`px-6 py-2.5 text-xs font-bold tracking-[0.22em] uppercase transition ${
+                  selectedYear === ed.year
+                    ? "bg-gold text-charcoal"
+                    : "text-champagne hover:text-cream"
+                }`}
+              >
+                {ed.title}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="mx-auto mt-12 max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto mt-12 max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Edition Summary Banner */}
         <div className="rounded-sm border-2 border-gold/40 bg-burgundy-textured p-6 sm:p-10">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
@@ -200,6 +201,11 @@ export default function ArchivePage() {
             ))
           )}
         </div>
+      </div>
+
+      {/* Interactive Vintage Director's Darkroom Photo Wall */}
+      <div className="mt-20">
+        <FeaturedPhotosWall />
       </div>
     </div>
   );

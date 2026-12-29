@@ -10,7 +10,10 @@ export function Footer() {
       <div className="relative border-y-2 border-gold/40 bg-[#191211] py-2.5">
         <div className="sprocket-strip-h-dark h-3 w-full opacity-80" />
         <div className="mt-2 overflow-hidden">
-          <div className="animate-marquee flex items-center gap-10 whitespace-nowrap font-display text-xs tracking-[0.3em] text-champagne/80 uppercase">
+          <div
+            className="animate-marquee flex items-center gap-10 whitespace-nowrap font-display text-xs tracking-[0.3em] text-champagne/80 uppercase"
+            style={{ animationDuration: "70s" }}
+          >
             {Array.from({ length: 12 }).map((_, i) => (
               <span key={i} className="flex items-center gap-10">
                 <span>★ ABHISARGA 2027</span>
@@ -40,17 +43,10 @@ export function Footer() {
                 </p>
               </div>
             </div>
-            <p className="mt-5 max-w-md font-serif text-sm leading-relaxed text-cream/70">
-              Annual techno-cultural fest of the {SITE_CONFIG.institute} — an
-              Institute of National Importance under an Act of Parliament.
-            </p>
             <div className="mt-5 flex items-center gap-2 text-xs text-champagne">
               <MapPin className="h-4 w-4 text-gold" />
               <span>{SITE_CONFIG.location}</span>
             </div>
-            <p className="mt-2 font-hand text-2xl text-gold">
-              Three days. Endless stories. One unforgettable celebration.
-            </p>
           </div>
 
           {/* Quick Links */}
@@ -61,7 +57,6 @@ export function Footer() {
             <ul className="grid grid-cols-2 gap-y-2.5 text-sm text-cream/75">
               {[
                 { label: "Home", href: "/" },
-                { label: "About", href: "/about" },
                 { label: "Events", href: "/events" },
                 { label: "Sponsors", href: "/sponsors" },
                 { label: "Hackathon", href: "/hackathon" },

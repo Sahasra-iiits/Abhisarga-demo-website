@@ -57,24 +57,37 @@ export function FeaturedEventsSection() {
   return (
     <section
       id="pro-shows"
-      className="relative overflow-hidden bg-[#0c0a0a] py-24 text-cream sm:py-28"
+      className="bg-burgundy-textured relative overflow-hidden py-24 text-cream sm:py-28"
     >
-      {/* Custom Nano Banana Pro Shows Stage Atmosphere Backdrop */}
+      {/* Subtle Pro Shows Stage Atmosphere Backdrop blended into burgundy */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <Image
           src="/images/cinematic/proshows/stage-backdrop.jpg"
           alt=""
           fill
-          className="object-cover object-center opacity-45"
+          className="object-cover object-center opacity-22 mix-blend-luminosity"
         />
+        {/* Burgundy vignette layer from previous Benchmark section */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(12,10,10,0.92) 0%, rgba(12,10,10,0.45) 45%, rgba(12,10,10,0.88) 100%)",
+              "radial-gradient(ellipse at 50% 45%, rgba(75,7,20,0.12) 0%, rgba(40,4,10,0.62) 70%, rgba(24,2,6,0.9) 100%)",
+          }}
+        />
+        {/* Warm theatre spotlight illuminating behind the heading */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 18%, rgba(242,201,114,0.22) 0%, transparent 52%)",
           }}
         />
       </div>
+
+      {/* Ornate antique-gold Art Deco corner brackets */}
+      <div className="pointer-events-none absolute left-5 top-8 h-12 w-12 border-l-2 border-t-2 border-gold/45 sm:left-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
+      <div className="pointer-events-none absolute right-5 top-8 h-12 w-12 border-r-2 border-t-2 border-gold/45 sm:right-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
 
       {/* Subtle architectural curtain side-beams */}
       <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-gold/40 via-gold/10 to-transparent" />
