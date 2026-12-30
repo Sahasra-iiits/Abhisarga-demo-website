@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Calendar, MapPin, Ticket } from "lucide-react";
 import { SITE_CONFIG } from "@/data/abhisarga";
 import { MagneticTicket } from "@/components/motion/CinemaMotion";
@@ -13,13 +13,14 @@ import { usePrefersReducedMotion } from "@/hooks/useCinemaMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const DUST_PARTICLES = Array.from({ length: 20 }, (_, i) => ({
+// Leaner dust count (12 instead of 20) keeps golden atmosphere while cutting GPU overdraw
+const DUST_PARTICLES = Array.from({ length: 12 }, (_, i) => ({
   id: i,
-  left: `${(i * 17 + 7) % 94}%`,
-  top: `${(i * 23 + 11) % 88}%`,
+  left: `${(i * 19 + 8) % 92}%`,
+  top: `${(i * 23 + 11) % 86}%`,
   size: (i % 3) + 2,
-  delay: (i % 6) * 0.65,
-  duration: 5 + (i % 4) * 1.4,
+  delay: (i % 5) * 0.7,
+  duration: 5.5 + (i % 4) * 1.4,
   depth: (i % 3) + 1,
 }));
 
@@ -64,6 +65,8 @@ export function HeroSection() {
   const letterRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const perchedRef = useRef<HTMLSpanElement | null>(null);
   const flyingPhoenixRef = useRef<HTMLDivElement | null>(null);
+  const phoenixImgRef = useRef<HTMLImageElement | null>(null);
+  const frameIdxRef = useRef<number>(2);
   const trailRibbonRef = useRef<HTMLDivElement | null>(null);
   const burstFlashRef = useRef<HTMLDivElement | null>(null);
   const shardRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -73,9 +76,6 @@ export function HeroSection() {
   const burnBloomRef = useRef<HTMLDivElement | null>(null);
   const dustRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 40 });
-  const [flightFrame, setFlightFrame] = useState(2);
-  const [inFlight, setInFlight] = useState(false);
   const [introBoost, setIntroBoost] = useState(false);
   const reduced = usePrefersReducedMotion();
 
@@ -83,6 +83,11 @@ export function HeroSection() {
   const rawY = useMotionValue(0);
   const springX = useSpring(rawX, { stiffness: 110, damping: 22, mass: 0.5 });
   const springY = useSpring(rawY, { stiffness: 110, damping: 22, mass: 0.5 });
+
+  // GPU-only spotlight position (zero React re-renders on mouse move!)
+  const spotX = useTransform(springX, [-0.5, 0.5], [0, 100]);
+  const spotY = useTransform(springY, [-0.5, 0.5], [0, 100]);
+  const spotlightBg = useMotionTemplate`radial-gradient(560px circle at ${spotX}% ${spotY}%, rgba(242,201,114,0.24), transparent 65%)`;
 
   const bgX = useTransform(springX, [-0.5, 0.5], [16, -16]);
   const bgY = useTransform(springY, [-0.5, 0.5], [8, -8]);
@@ -101,11 +106,16 @@ export function HeroSection() {
     return () => window.removeEventListener("abhisarga:intro-complete", onIntroComplete);
   }, []);
 
+  // Defer desktop Phoenix frame preloading so initial hero paint stays instant
   useEffect(() => {
-    PHOENIX_FRAMES.forEach((src) => {
-      const img = new window.Image();
-      img.src = src;
-    });
+    if (typeof window === "undefined" || window.innerWidth < 768) return;
+    const t = window.setTimeout(() => {
+      PHOENIX_FRAMES.forEach((src) => {
+        const img = new window.Image();
+        img.src = src;
+      });
+    }, 650);
+    return () => window.clearTimeout(t);
   }, []);
 
   useEffect(() => {
@@ -122,10 +132,14 @@ export function HeroSection() {
             end: "bottom top",
             scrub: 0.55,
             onUpdate: (self) => {
-              const p = self.progress;
-              setInFlight(p > 0.1);
-              const cycle = Math.floor(p * PHOENIX_FRAME_COUNT * 3.1) % PHOENIX_FRAME_COUNT;
-              setFlightFrame(cycle);
+              // Mutate img src directly on the DOM ref — ZERO React re-renders during scroll!
+              const nextIdx = self.progress > 0.1
+                ? Math.floor(self.progress * PHOENIX_FRAME_COUNT * 3.1) % PHOENIX_FRAME_COUNT
+                : 2;
+              if (nextIdx !== frameIdxRef.current && phoenixImgRef.current) {
+                frameIdxRef.current = nextIdx;
+                phoenixImgRef.current.src = PHOENIX_FRAMES[nextIdx];
+              }
             },
           },
         });
@@ -185,7 +199,7 @@ export function HeroSection() {
             },
             0.1
           )
-          // Peak hold & energy build right before transformation explosion
+          // Peak hold & energy build (transform & opacity only — zero expensive scroll blur/drop-shadow!)
           .to(
             flyingPhoenixRef.current,
             {
@@ -193,7 +207,6 @@ export function HeroSection() {
               yPercent: 2,
               scale: 1.18,
               rotate: 4,
-              filter: "brightness(1.85) drop-shadow(0 0 38px rgba(255,228,140,0.95))",
               ease: "power2.in",
               duration: 0.2,
             },
@@ -213,7 +226,6 @@ export function HeroSection() {
             {
               scale: 1.48,
               opacity: 0,
-              filter: "brightness(2.8) blur(6px)",
               ease: "power3.out",
               duration: 0.14,
             },
@@ -338,14 +350,8 @@ export function HeroSection() {
   const handleMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = heroRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    rawX.set(nx);
-    rawY.set(ny);
-    setSpotlight({
-      x: ((e.clientX - rect.left) / rect.width) * 100,
-      y: ((e.clientY - rect.top) / rect.height) * 100,
-    });
+    rawX.set((e.clientX - rect.left) / rect.width - 0.5);
+    rawY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
   const handleLeave = () => {
@@ -410,12 +416,10 @@ export function HeroSection() {
         </motion.div>
       </div>
 
-      {/* Interactive golden cursor spotlight */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
-        style={{
-          background: `radial-gradient(580px circle at ${spotlight.x}% ${spotlight.y}%, rgba(242,201,114,0.26), transparent 65%)`,
-        }}
+      {/* Interactive golden cursor spotlight (GPU motion value — 0 re-renders!) */}
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: spotlightBg }}
         aria-hidden="true"
       />
 
@@ -525,7 +529,8 @@ export function HeroSection() {
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={PHOENIX_FRAMES[inFlight ? flightFrame : 2]}
+            ref={phoenixImgRef}
+            src={PHOENIX_FRAMES[2]}
             alt=""
             className="relative z-10 h-full w-full select-none object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.75)]"
             draggable={false}

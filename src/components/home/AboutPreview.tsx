@@ -59,7 +59,7 @@ export function AboutPreview() {
 
   const [stubDetached, setStubDetached] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [foilPos, setFoilPos] = useState({ x: 50, y: 50, hovered: false });
+  const [hovered, setHovered] = useState(false);
   const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const reduced = usePrefersReducedMotion();
 
@@ -72,7 +72,7 @@ export function AboutPreview() {
     [0.85, 0.16, 0.85]
   );
 
-  // Combined hover tilt + physical grab-drag spring state
+  // Combined hover tilt + physical grab-drag spring state (zero React re-renders per mouse move!)
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const dragX = useMotionValue(0);
@@ -85,9 +85,12 @@ export function AboutPreview() {
 
   const tiltY = useTransform([sx, sDragX], ([px, dx]) => (px as number) * 11 + (dx as number) * 0.14);
   const tiltX = useTransform([sy, sDragY], ([py, dy]) => -(py as number) * 9 - (dy as number) * 0.12);
-  const shadowX = useTransform([sx, sDragX], ([px, dx]) => -(px as number) * 28 + (dx as number) * 0.55);
-  const shadowY = useTransform([sy, sDragY], ([py, dy]) => 28 - (py as number) * 16 + (dy as number) * 0.55);
-  const ticketShadow = useMotionTemplate`${shadowX}px ${shadowY}px 62px rgba(0, 0, 0, 0.86)`;
+  // Translate a static GPU shadow layer instead of repainting a giant box-shadow every frame
+  const shadowTx = useTransform([sx, sDragX], ([px, dx]) => -(px as number) * 20 + (dx as number) * 0.9);
+  const shadowTy = useTransform([sy, sDragY], ([py, dy]) => 18 - (py as number) * 12 + (dy as number) * 0.9);
+  const foilX = useTransform(sx, [-0.5, 0.5], [0, 100]);
+  const foilY = useTransform(sy, [-0.5, 0.5], [0, 100]);
+  const foilBg = useMotionTemplate`radial-gradient(420px circle at ${foilX}% ${foilY}%, rgba(255,252,235,0.42), rgba(214,163,75,0.12) 45%, transparent 72%)`;
 
   const onTicketMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -95,10 +98,8 @@ export function AboutPreview() {
     const ny = (e.clientY - r.top) / r.height;
     rawX.set(nx - 0.5);
     rawY.set(ny - 0.5);
-    setFoilPos({ x: nx * 100, y: ny * 100, hovered: true });
 
     if (dragOriginRef.current) {
-      // Gentle physical drag resistance so the ticket feels weighty in hand
       const dx = (e.clientX - dragOriginRef.current.x) * 0.42;
       const dy = (e.clientY - dragOriginRef.current.y) * 0.36;
       dragX.set(Math.max(-96, Math.min(96, dx)));
@@ -107,7 +108,6 @@ export function AboutPreview() {
   };
 
   const onTicketPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow normal button/link clicks inside the ticket without hijacking
     if ((e.target as HTMLElement).closest("a, button, [role='button']")) return;
     dragOriginRef.current = { x: e.clientX, y: e.clientY };
     setDragging(true);
@@ -125,7 +125,7 @@ export function AboutPreview() {
     if (!dragOriginRef.current) {
       rawX.set(0);
       rawY.set(0);
-      setFoilPos((p) => ({ ...p, hovered: false }));
+      setHovered(false);
     }
   };
 
@@ -362,6 +362,7 @@ export function AboutPreview() {
         <div
           ref={ticketWrapRef}
           data-cinema-drag
+          onPointerEnter={() => setHovered(true)}
           onPointerMove={onTicketMove}
           onPointerDown={onTicketPointerDown}
           onPointerUp={releaseDrag}
@@ -371,14 +372,10 @@ export function AboutPreview() {
             dragging ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
-          {/* Detached dynamic paper contact shadow reacting to hold/drag */}
+          {/* GPU-translated static paper contact shadow (zero box-shadow repaints!) */}
           <motion.div
-            style={{
-              x: sDragX,
-              y: sDragY,
-              boxShadow: ticketShadow,
-            }}
-            className="pointer-events-none absolute inset-x-4 bottom-2 top-6 -z-10 rounded-sm bg-black/55"
+            style={{ x: shadowTx, y: shadowTy }}
+            className="pointer-events-none absolute inset-x-4 bottom-0 top-6 -z-10 rounded-sm bg-black/75 shadow-[0_28px_56px_rgba(0,0,0,0.8)] will-change-transform"
             aria-hidden="true"
           />
 
@@ -401,12 +398,12 @@ export function AboutPreview() {
                   "radial-gradient(ellipse at 20% 20%, rgba(250,242,224,0.88) 0%, transparent 58%), radial-gradient(ellipse at 82% 78%, rgba(190,148,86,0.3) 0%, transparent 55%), repeating-linear-gradient(0deg, rgba(75,7,20,0.025) 0px, rgba(75,7,20,0.025) 1px, transparent 1px, transparent 4px)",
               }}
             >
-              {/* Moving specular gold-foil light sheen across the embossed paper stock */}
-              <div
+              {/* Moving specular gold-foil light sheen (GPU motion value — 0 re-renders!) */}
+              <motion.div
                 className="pointer-events-none absolute inset-0 transition-opacity duration-300"
                 style={{
-                  opacity: foilPos.hovered || dragging ? 1 : 0.25,
-                  background: `radial-gradient(420px circle at ${foilPos.x}% ${foilPos.y}%, rgba(255,252,235,0.42), rgba(214,163,75,0.12) 45%, transparent 72%)`,
+                  opacity: hovered || dragging ? 1 : 0.25,
+                  background: foilBg,
                 }}
                 aria-hidden="true"
               />

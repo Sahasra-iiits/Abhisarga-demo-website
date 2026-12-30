@@ -92,12 +92,21 @@ export function TimelinePreview() {
     return out;
   }, [day]);
 
-  // Illuminate each film frame sequentially as the backlit filmstrip edge passes its clasp node
+  // Illuminate each film frame sequentially — only calls setState when index actually changes!
   useEffect(() => {
+    let lastIdx = -1;
+    let lastGate = false;
     return smoothProgress.on("change", (v) => {
       const idx = Math.floor(v * (rows.length + 0.35));
-      setProjectedIndex(idx);
-      setGateLit(v > 0.84);
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        setProjectedIndex(idx);
+      }
+      const gate = v > 0.84;
+      if (gate !== lastGate) {
+        lastGate = gate;
+        setGateLit(gate);
+      }
     });
   }, [smoothProgress, rows.length]);
 

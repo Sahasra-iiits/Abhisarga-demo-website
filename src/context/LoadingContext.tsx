@@ -83,7 +83,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Show the animated transparent Phoenix loader on every route/path transition
+  // Show the animated flying Phoenix loader briefly on route/path changes (snappy ~480ms so navigation stays fast)
   useEffect(() => {
     if (prevPathRef.current === null) {
       prevPathRef.current = pathname;
@@ -95,16 +95,16 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     clearRouteTimers();
     setMessage(ROUTE_LABELS[pathname] ?? "Developing the film...");
     setTone(ROUTE_TONES[pathname] ?? "burgundy");
-    setProgressState(24);
+    setProgressState(42);
     setVisible(true);
 
     routeTimersRef.current = [
-      setTimeout(() => setProgressState(66), 180),
-      setTimeout(() => setProgressState(100), 420),
+      setTimeout(() => setProgressState(84), 120),
+      setTimeout(() => setProgressState(100), 230),
       setTimeout(() => {
         setVisible(false);
         setProgressState(0);
-      }, 720),
+      }, 380),
     ];
   }, [pathname]);
 

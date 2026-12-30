@@ -19,10 +19,19 @@ export function GlobalFilmFrameHud() {
   const spineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   useEffect(() => {
+    let lastFrame = "";
+    let lastVisible = false;
     return scrollYProgress.on("change", (v) => {
-      const frameNum = 24 + Math.min(35, Math.floor(v * 35));
-      setFrameLabel(`${frameNum}A`);
-      setVisible(v > 0.03);
+      const nextFrame = `${24 + Math.min(35, Math.floor(v * 35))}A`;
+      if (nextFrame !== lastFrame) {
+        lastFrame = nextFrame;
+        setFrameLabel(nextFrame);
+      }
+      const nextVisible = v > 0.03;
+      if (nextVisible !== lastVisible) {
+        lastVisible = nextVisible;
+        setVisible(nextVisible);
+      }
     });
   }, [scrollYProgress]);
 
