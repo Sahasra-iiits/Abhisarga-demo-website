@@ -134,6 +134,7 @@ export function PhoenixLoader() {
     tlRef.current?.kill();
     if (typeof window !== "undefined") {
       sessionStorage.setItem(STORAGE_KEY, "1");
+      window.dispatchEvent(new CustomEvent("abhisarga:intro-complete"));
     }
     setOpen(false);
     setHasSeen(true);
@@ -231,7 +232,12 @@ export function PhoenixLoader() {
           <motion.div
             key="torch-intro"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{
+              opacity: 0,
+              scale: 1.08,
+              filter: "brightness(1.45)",
+              transition: { duration: 0.72, ease: [0.22, 1, 0.36, 1] },
+            }}
             onPointerMove={handlePointerMove}
             onTouchMove={handleTouchMove}
             className={`fixed inset-0 z-[220] overflow-hidden bg-[#050303] select-none ${
@@ -240,6 +246,41 @@ export function PhoenixLoader() {
             role="dialog"
             aria-label="Abhisarga 2027 interactive opening experience"
           >
+            {/* Subtle 35mm aperture frame header markings during reveal */}
+            {scene !== "darkness" && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 0.72, y: 0 }}
+                transition={{ duration: 0.55 }}
+                className="pointer-events-none fixed inset-x-0 top-6 z-40 flex items-center justify-between px-8 font-mono text-[10px] font-bold tracking-[0.28em] text-champagne/80 uppercase"
+                aria-hidden="true"
+              >
+                <span>● 35MM REEL 01</span>
+                <span className="hidden sm:inline">PROJECTOR GATE ACTIVE</span>
+                <span className="text-gold-bright">FRM 01A</span>
+              </motion.div>
+            )}
+
+            {/* Floating golden dust motes revealed inside the projector beam */}
+            {scene !== "darkness" && (
+              <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
+                {Array.from({ length: 16 }).map((_, i) => (
+                  <motion.span
+                    key={i}
+                    style={{
+                      left: `${18 + ((i * 19) % 72)}%`,
+                      top: `${22 + ((i * 17) % 58)}%`,
+                      width: (i % 3) + 1.5,
+                      height: (i % 3) + 1.5,
+                    }}
+                    initial={{ opacity: 0, x: -18 }}
+                    animate={{ opacity: [0, 0.78, 0.25], x: [0, 22, 42], y: [-6, 8, -4] }}
+                    transition={{ duration: 4 + (i % 3), repeat: Infinity, delay: i * 0.14 }}
+                    className="absolute rounded-full bg-gold-bright shadow-[0_0_10px_#F2C972]"
+                  />
+                ))}
+              </div>
+            )}
             {/* Stage layout: Camera fixed LEFT, Beam LEFT→RIGHT, Title RIGHT */}
             <div className="relative flex h-full w-full flex-col items-center justify-center px-6 md:flex-row md:items-center md:justify-between md:px-14 lg:px-24">
               {/* LEFT — Vintage 35mm Cinema Camera facing RIGHT */}
@@ -380,9 +421,9 @@ export function PhoenixLoader() {
                   className="flex flex-col items-center md:items-start"
                 >
                   <div className="flex items-center gap-3">
-                    <PhoenixMark size={48} className="hidden sm:inline-block" />
+                    <PhoenixMark size={54} className="hidden drop-shadow-[0_0_18px_rgba(242,201,114,0.45)] sm:inline-block" />
                     <span className="text-[11px] font-bold tracking-[0.34em] text-gold uppercase">
-                      Now Presenting
+                      Opening Shot • Now Presenting
                     </span>
                   </div>
                   <h1 className="mt-2 font-display text-4xl leading-[0.98] tracking-wide gold-text-gradient drop-shadow-[0_8px_28px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-7xl">

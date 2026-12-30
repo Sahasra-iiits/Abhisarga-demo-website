@@ -14,6 +14,7 @@ import { CustomCursor } from "@/components/CustomCursor";
 import { CinemaAmbienceToggle } from "@/components/CinemaAmbienceToggle";
 import { ScrollProgressReel } from "@/components/ScrollProgressReel";
 import { PageTransition } from "@/components/PageTransition";
+import { GlobalFilmFrameHud } from "@/components/cinema/CinemaLightSystem";
 import { LoadingProvider } from "@/context/LoadingContext";
 import { Agentation } from "agentation";
 
@@ -73,6 +74,7 @@ export default function RootLayout({
         <LoadingProvider>
           <div className="film-grain" aria-hidden="true" />
           <ScrollProgressReel />
+          <GlobalFilmFrameHud />
           <PhoenixLoader />
           <CustomCursor />
           <Navbar />

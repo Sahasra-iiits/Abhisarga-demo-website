@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
+export type LoaderTone = "burgundy" | "crt" | "sepia";
+
 interface GlobalPhoenixLoaderProps {
   visible: boolean;
   progress?: number;
   message?: string;
+  tone?: LoaderTone;
 }
 
 const FRAME_COUNT = 9;
@@ -14,15 +17,25 @@ const FRAMES = Array.from({ length: FRAME_COUNT }, (_, i) => `/assets/phoenix-fr
 
 /**
  * Full-screen Abhisarga 2027 Animated Phoenix Loader.
- * Loops seamlessly through the 9 extracted transparent frames of phoenix-ref.gif
- * on a deep burgundy #4B0714 cinema backdrop with golden radial glow, dust motes,
- * ornamental border, and antique-gold progress bar.
+ * Adapts projection room tint based on destination route:
+ * - burgundy: default grand cinema theatre
+ * - crt: 80s phosphor terminal for /hackathon
+ * - sepia: Kodachrome film vault for /archive
  */
 export function GlobalPhoenixLoader({
   visible,
   progress = 64,
   message = "Preparing the scene...",
+  tone = "burgundy",
 }: GlobalPhoenixLoaderProps) {
+  const bgClass =
+    tone === "crt" ? "bg-[#0a1c1c]" : tone === "sepia" ? "bg-[#23140b]" : "bg-[#4B0714]";
+  const glowStyle =
+    tone === "crt"
+      ? "radial-gradient(circle at 50% 42%, rgba(47,165,160,0.28) 0%, rgba(16,66,64,0.45) 42%, rgba(6,16,16,0.94) 86%)"
+      : tone === "sepia"
+      ? "radial-gradient(circle at 50% 42%, rgba(224,162,74,0.28) 0%, rgba(92,50,18,0.48) 40%, rgba(18,9,4,0.94) 86%)"
+      : "radial-gradient(circle at 50% 42%, rgba(214,163,75,0.28) 0%, rgba(105,13,28,0.45) 38%, rgba(35,3,9,0.92) 86%)";
   const [frameIdx, setFrameIdx] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -51,7 +64,7 @@ export function GlobalPhoenixLoader({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
           transition={{ duration: 0.35 }}
-          className="fixed inset-0 z-[240] flex flex-col items-center justify-center overflow-hidden bg-[#4B0714] px-6 text-cream"
+          className={`fixed inset-0 z-[240] flex flex-col items-center justify-center overflow-hidden px-6 text-cream ${bgClass}`}
           role="status"
           aria-live="polite"
           aria-label="Loading Abhisarga 2027"
@@ -59,14 +72,23 @@ export function GlobalPhoenixLoader({
           {/* Radial golden illumination & dark vignette */}
           <div
             className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 42%, rgba(214,163,75,0.28) 0%, rgba(105,13,28,0.45) 38%, rgba(35,3,9,0.92) 86%)",
-            }}
+            style={{ background: glowStyle }}
           />
 
           {/* Subtle ornamental antique-gold inner frame */}
           <div className="pointer-events-none absolute inset-4 rounded-sm border border-gold/30 sm:inset-7" />
+
+          {/* 35mm Film-Leader Sprocket Borders */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex h-8 items-center justify-around border-b border-gold/30 bg-[#1a0409]/85 px-4" aria-hidden="true">
+            {Array.from({ length: 22 }).map((_, i) => (
+              <span key={`lt-${i}`} className="h-3.5 w-5 rounded-[2px] bg-[#dfb25c]/65" />
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-8 items-center justify-around border-t border-gold/30 bg-[#1a0409]/85 px-4" aria-hidden="true">
+            {Array.from({ length: 22 }).map((_, i) => (
+              <span key={`lb-${i}`} className="h-3.5 w-5 rounded-[2px] bg-[#dfb25c]/65" />
+            ))}
+          </div>
 
           {/* Floating golden dust particles */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -113,8 +135,8 @@ export function GlobalPhoenixLoader({
             <h2 className="mt-6 font-display text-3xl tracking-wider gold-text-gradient sm:text-4xl">
               ABHISARGA 2027
             </h2>
-            <p className="mt-1.5 text-[10px] font-bold tracking-[0.28em] text-champagne/85 uppercase sm:text-xs">
-              Preparing Your Cinematic Experience
+            <p className="mt-1.5 font-mono text-[10px] font-bold tracking-[0.28em] text-champagne/85 uppercase sm:text-xs">
+              35MM REEL LEADER • {rounded < 45 ? "FRAME 03" : rounded < 80 ? "FRAME 02" : "FRAME 01"}
             </p>
 
             {/* Antique-gold Progress Bar */}

@@ -57,6 +57,15 @@ export function EnvelopeLetterModal({
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const closingRef = useRef(false);
   const [isInteractive, setIsInteractive] = useState(false);
+  const [letterTilt, setLetterTilt] = useState({ rx: 0, ry: 0 });
+  const [inkReady, setInkReady] = useState(false);
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isInteractive) return;
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    setLetterTilt({ rx: -ny * 4.5, ry: nx * 5.2 });
+  };
 
   const handleClose = useCallback(() => {
     if (closingRef.current) return;
@@ -257,10 +266,11 @@ export function EnvelopeLetterModal({
         )
         .to(bottomCreaseShadowRef.current, { opacity: 0.12, duration: 0.3 }, 1.2)
 
-        // 8–10. Staggered reveal: question heading first, then answer, then controls
+        // 8–10. Staggered reveal: question heading first, then ink-develop answer, then controls
+        .call(() => setInkReady(true), [], 1.32)
         .to(qTextRef.current, { opacity: 1, y: 0, duration: 0.24 }, 1.28)
-        .to(aTextRef.current, { opacity: 1, y: 0, duration: 0.28 }, 1.38)
-        .to(footerRef.current, { opacity: 1, y: 0, duration: 0.22 }, 1.44);
+        .to(aTextRef.current, { opacity: 1, y: 0, duration: 0.34 }, 1.36)
+        .to(footerRef.current, { opacity: 1, y: 0, duration: 0.22 }, 1.48);
 
       tlRef.current = tl;
     }, stageRef);
@@ -289,6 +299,8 @@ export function EnvelopeLetterModal({
       role="dialog"
       aria-modal="true"
       aria-label={question.question}
+      onPointerMove={handleStagePointerMove}
+      onPointerLeave={() => setLetterTilt({ rx: 0, ry: 0 })}
       className="fixed inset-0 z-[180] flex items-center justify-center p-4"
     >
       {/* Dim backdrop */}
@@ -444,6 +456,10 @@ export function EnvelopeLetterModal({
           style={{
             transformStyle: "preserve-3d",
             perspective: 1200,
+            transform: isInteractive
+              ? `rotateX(${letterTilt.rx}deg) rotateY(${letterTilt.ry}deg)`
+              : undefined,
+            transition: isInteractive ? "transform 220ms ease-out" : undefined,
           }}
           className={`relative w-full drop-shadow-[0_36px_80px_rgba(0,0,0,0.88)] ${
             isInteractive ? "pointer-events-auto" : "pointer-events-none"
@@ -506,7 +522,9 @@ export function EnvelopeLetterModal({
           >
             <p
               ref={aTextRef}
-              className="font-serif text-base leading-relaxed text-[#2b1712] sm:text-lg"
+              className={`font-serif text-base leading-relaxed text-[#2b1712] sm:text-lg ${
+                inkReady ? "ink-reveal" : ""
+              }`}
             >
               {question.answer}
             </p>

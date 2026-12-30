@@ -97,15 +97,20 @@ export default function SponsorsPage() {
               onMouseEnter={() => setHighlightTier(tier.shortName.toLowerCase())}
               onMouseLeave={() => setHighlightTier(null)}
             >
-              <CinemaTiltCard className="group flex flex-col justify-between rounded-sm border-2 border-gold/40 bg-gradient-to-b from-[#240b10] to-[#140a0c] p-6 shadow-xl transition hover:border-gold-bright">
+              <CinemaTiltCard className="group flex flex-col justify-between rounded-sm border-2 border-gold/40 bg-gradient-to-b from-[#240b10] to-[#140a0c] p-6 shadow-xl transition hover:border-gold-bright hover:shadow-[0_28px_60px_rgba(0,0,0,0.72),0_0_32px_rgba(242,201,114,0.28)]">
               <div>
                 <div className="flex items-center justify-between">
-                  <span
-                    className="rounded-sm px-2.5 py-1 text-[10px] font-black tracking-[0.22em] text-charcoal uppercase"
-                    style={{ backgroundColor: tier.accent }}
-                  >
-                    {tier.shortName}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="rounded-sm px-2.5 py-1 text-[10px] font-black tracking-[0.22em] text-charcoal uppercase"
+                      style={{ backgroundColor: tier.accent }}
+                    >
+                      {tier.shortName}
+                    </span>
+                    <span className="font-mono text-[8px] font-bold tracking-widest text-gold/60">
+                      SIGN 0{idx + 1}A
+                    </span>
+                  </div>
                   <Star className="h-4 w-4 text-gold/70 group-hover:text-gold-bright" />
                 </div>
                 <h3 className="mt-4 font-serif text-2xl font-bold text-cream">
@@ -242,8 +247,13 @@ export default function SponsorsPage() {
             return (
               <div
                 key={sp.name}
-                className="flex flex-col items-center justify-center gap-2 rounded-sm border border-gold/25 bg-[#1b1212] px-3 py-4 transition hover:border-gold"
+                data-cinema-lens
+                className="group relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-sm border border-gold/30 bg-[#1b1212] px-3 py-4 transition-all duration-300 hover:-translate-y-1 hover:border-gold-bright hover:shadow-[0_18px_38px_rgba(0,0,0,0.65),0_0_24px_rgba(242,201,114,0.22)]"
               >
+                <div
+                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-gold-bright/18 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                  aria-hidden="true"
+                />
                 {sp.logo ? (
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 p-1.5 shadow-sm">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

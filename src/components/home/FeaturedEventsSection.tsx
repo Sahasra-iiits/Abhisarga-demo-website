@@ -85,6 +85,34 @@ export function FeaturedEventsSection() {
         />
       </div>
 
+      {/* Controlled Overhead Theatre Follow-Spot tracking the active Headliner Day! */}
+      <motion.div
+        aria-hidden="true"
+        animate={{
+          rotate: activeDay === 1 ? 18 : activeDay === 3 ? -18 : 0,
+          left: activeDay === 1 ? "18%" : activeDay === 3 ? "82%" : "50%",
+        }}
+        transition={{ type: "spring", stiffness: 58, damping: 18, mass: 1.2 }}
+        style={{
+          transformOrigin: "50% 0%",
+          clipPath: "polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%)",
+          background:
+            "linear-gradient(180deg, rgba(255,242,196,0.34) 0%, rgba(242,201,114,0.14) 48%, transparent 92%)",
+        }}
+        className="pointer-events-none absolute -top-6 z-[2] hidden h-[92%] w-[520px] -translate-x-1/2 blur-xl md:block"
+      />
+      {/* Secondary gentle ambient truss beam */}
+      <div
+        aria-hidden="true"
+        style={{
+          transformOrigin: "50% 0%",
+          clipPath: "polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%)",
+          background:
+            "linear-gradient(180deg, rgba(233,201,148,0.18) 0%, rgba(214,163,75,0.05) 60%, transparent 100%)",
+        }}
+        className="pointer-events-none absolute -top-8 left-1/2 z-[1] hidden h-[85%] w-[640px] -translate-x-1/2 animate-truss-beam blur-2xl md:block"
+      />
+
       {/* Ornate antique-gold Art Deco corner brackets */}
       <div className="pointer-events-none absolute left-5 top-8 h-12 w-12 border-l-2 border-t-2 border-gold/45 sm:left-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
       <div className="pointer-events-none absolute right-5 top-8 h-12 w-12 border-r-2 border-t-2 border-gold/45 sm:right-10 sm:top-10 sm:h-16 sm:w-16" aria-hidden="true" />
@@ -416,6 +444,7 @@ function ProShowPoster({
   return (
     <motion.article
       ref={cardRef}
+      data-cinema-lens
       role="button"
       tabIndex={0}
       onMouseEnter={onActivate}
@@ -432,10 +461,11 @@ function ProShowPoster({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.72, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: isCenter ? -22 : -10, scale: 1.02, transition: { type: "spring", stiffness: 260, damping: 22 } }}
       className={`group relative w-[84vw] max-w-[380px] shrink-0 cursor-pointer snap-center overflow-hidden rounded-sm border-2 bg-[#140a0b] text-left transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-gold-bright md:w-auto md:max-w-none ${
         isActive
-          ? "border-gold-bright shadow-[0_26px_65px_rgba(0,0,0,0.78),0_0_32px_rgba(214,163,75,0.28)]"
-          : "border-gold/35 shadow-[0_18px_45px_rgba(0,0,0,0.62)] hover:border-gold/80"
+          ? "border-gold-bright opacity-100 shadow-[0_32px_78px_rgba(0,0,0,0.84),0_0_38px_rgba(214,163,75,0.34)]"
+          : "border-gold/30 opacity-80 shadow-[0_18px_45px_rgba(0,0,0,0.62)] hover:border-gold/80 hover:opacity-100"
       } ${isCenter ? "md:-translate-y-4" : ""}`}
     >
       {/* Top 35mm film-edge strip */}

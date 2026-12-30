@@ -60,9 +60,14 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-            {NAV_LINKS.map((link) => {
+          {/* Desktop Navigation — subtle 35mm chapter index bar */}
+          <nav
+            className={`hidden items-center gap-0.5 rounded-full px-2 py-1 transition-all duration-500 lg:flex ${
+              scrolled ? "border border-gold/20 bg-black/35" : ""
+            }`}
+            aria-label="Main navigation"
+          >
+            {NAV_LINKS.map((link, idx) => {
               const active =
                 link.href === "/"
                   ? pathname === "/"
@@ -71,17 +76,20 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-2.5 py-2 text-xs font-medium tracking-[0.14em] uppercase transition-colors ${
+                  className={`group relative px-2.5 py-2 text-xs font-medium tracking-[0.14em] uppercase transition-colors ${
                     active
                       ? "text-gold-bright"
                       : "text-cream/80 hover:text-champagne"
                   }`}
                 >
+                  <span className="mr-1 hidden font-mono text-[8px] text-gold/45 xl:inline">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
                   {link.label}
                   {active && (
                     <motion.span
                       layoutId="nav-gold-underline"
-                      className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-gradient-to-r from-transparent via-gold-bright to-transparent"
+                      className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-gradient-to-r from-transparent via-gold-bright to-transparent shadow-[0_0_8px_rgba(242,201,114,0.85)]"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
                     />
                   )}

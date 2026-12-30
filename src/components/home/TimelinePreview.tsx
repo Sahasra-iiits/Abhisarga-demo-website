@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Clock, Film, MapPin } from "lucide-react";
 import { SCREENPLAY_DAYS, type ScreenplayCategory, type ScreenplayEvent } from "@/data/screenplay";
+import { useSmoothScrollVelocity } from "@/hooks/useCinemaMotion";
 
 const CATEGORY_COLORS: Record<ScreenplayCategory, string> = {
   Ceremony: "bg-gold/20 text-gold-bright border-gold/50",
@@ -32,13 +33,25 @@ interface GroupedRow {
  */
 export function TimelinePreview() {
   const [activeDay, setActiveDay] = useState<1 | 2 | 3>(1);
+  const [projectedIndex, setProjectedIndex] = useState(0);
+  const [gateLit, setGateLit] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const portalRef = useRef<HTMLDivElement | null>(null);
 
   // Track the exact filmstrip container so the unrolling leading edge stays locked to the viewport center line
   const { scrollYProgress } = useScroll({
     target: trackRef,
-    offset: ["start 60%", "end 60%"],
+    offset: ["start 62%", "end 58%"],
   });
+
+  // Portal scroll: zooms the viewer right THROUGH the projected movie frame into Sponsors!
+  const { scrollYProgress: portalProgress } = useScroll({
+    target: portalRef,
+    offset: ["start 88%", "end 28%"],
+  });
+  const portalFrameScale = useTransform(portalProgress, [0, 0.55, 1], [0.76, 1.06, 2.35]);
+  const portalFrameOpacity = useTransform(portalProgress, [0, 0.25, 0.85, 1], [0.55, 1, 1, 0.2]);
+  const portalCoreGlow = useTransform(portalProgress, [0.2, 0.8, 1], [0.15, 0.72, 1]);
 
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -47,12 +60,18 @@ export function TimelinePreview() {
     restDelta: 0.001,
   });
 
+  const { smoothVelocity } = useSmoothScrollVelocity();
+  const reelAuraOpacity = useTransform(smoothVelocity, [-2000, 0, 2000], [1, 0.58, 1]);
+
   // Physically calibrated reel rotation (~1.75 turns matches a ~208px spool feeding ~1100px of 35mm strip)
   const reelRotation = useTransform(smoothProgress, [0, 1], [0, 630]);
   // Filmstrip unrolls smoothly using clip-path so sprocket holes never stretch or distort
   const unrollClip = useTransform(smoothProgress, [0, 1], ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"]);
   // Travelling warm projector glow tracks exact leading edge of the unrolling filmstrip
   const particleTop = useTransform(smoothProgress, [0, 1], ["0%", "100%"]);
+  // Projector exit gate flare intensifies sharply as film reaches the bottom end
+  const exitBeamOpacity = useTransform(smoothProgress, [0.72, 0.96, 1], [0.12, 0.88, 1]);
+  const exitBeamScale = useTransform(smoothProgress, [0.72, 1], [0.55, 1.18]);
 
   const day = SCREENPLAY_DAYS.find((d) => d.day === activeDay) ?? SCREENPLAY_DAYS[0];
 
@@ -72,6 +91,15 @@ export function TimelinePreview() {
     }
     return out;
   }, [day]);
+
+  // Illuminate each film frame sequentially as the backlit filmstrip edge passes its clasp node
+  useEffect(() => {
+    return smoothProgress.on("change", (v) => {
+      const idx = Math.floor(v * (rows.length + 0.35));
+      setProjectedIndex(idx);
+      setGateLit(v > 0.84);
+    });
+  }, [smoothProgress, rows.length]);
 
   return (
     <section
@@ -157,12 +185,13 @@ export function TimelinePreview() {
         {/* Photorealistic Brushed-Gold 35mm Cinema Film Reel (studio render) */}
         <div className="relative mt-8 flex flex-col items-center">
           <div className="relative z-20 flex h-44 w-44 items-center justify-center sm:h-52 sm:w-52" aria-hidden="true">
-            {/* Warm fiery amber-gold volumetric backlight behind the reel */}
-            <div
+            {/* Warm fiery amber-gold volumetric backlight behind the reel (velocity-reactive!) */}
+            <motion.div
               className="pointer-events-none absolute -inset-8 rounded-full blur-3xl"
               style={{
+                opacity: reelAuraOpacity,
                 background:
-                  "radial-gradient(circle, rgba(242,193,94,0.42) 0%, rgba(154,60,18,0.28) 48%, transparent 72%)",
+                  "radial-gradient(circle, rgba(242,193,94,0.48) 0%, rgba(154,60,18,0.28) 48%, transparent 72%)",
               }}
             />
 
@@ -267,34 +296,107 @@ export function TimelinePreview() {
               transition={{ duration: 0.4 }}
               className="relative z-20 space-y-10 pl-12 md:pl-0"
             >
-              {rows.map((row, rowIdx) => (
-                <div key={row.key} className="relative">
-                  {/* Film-frame clasp node pinned onto the strip */}
-                  <span className="absolute -left-7 top-6 z-20 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-gold-bright bg-[#1b090c] shadow-[0_0_12px_#f2c972] md:left-1/2" />
+              {rows.map((row, rowIdx) => {
+                const isProjected = rowIdx <= projectedIndex;
+                return (
+                  <div key={row.key} className="relative">
+                    {/* Film-frame clasp node pinned onto the strip — flares bright when projected! */}
+                    <span
+                      className={`absolute -left-7 top-6 z-20 h-4 w-4 -translate-x-1/2 rounded-full border-2 transition-all duration-300 md:left-1/2 ${
+                        isProjected
+                          ? "scale-125 border-[#fff4cf] bg-gold-bright shadow-[0_0_20px_6px_rgba(242,201,114,0.85)]"
+                          : "border-gold/45 bg-[#1b090c] shadow-[0_0_8px_rgba(242,193,94,0.25)]"
+                      }`}
+                    />
 
-                  {row.isParallel ? (
-                    /* Simultaneous Overlapping Events Branch */
-                    <div className="grid gap-5 md:grid-cols-2 md:gap-16">
-                      {row.items.map((ev, i) => (
-                        <ScreenplayCard
-                          key={ev.id}
-                          event={ev}
-                          badgeNote={`PARALLEL SLOT ${i + 1}`}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    /* Alternating Left / Right Desktop Movie Frame */
-                    <div className="grid md:grid-cols-2 md:gap-16">
-                      <div className={rowIdx % 2 === 1 ? "md:col-start-2" : ""}>
-                        <ScreenplayCard event={row.items[0]} />
+                    {row.isParallel ? (
+                      /* Simultaneous Overlapping Events Branch */
+                      <div className="grid gap-5 md:grid-cols-2 md:gap-16">
+                        {row.items.map((ev, i) => (
+                          <ScreenplayCard
+                            key={ev.id}
+                            event={ev}
+                            projected={isProjected}
+                            frameCode={`${24 + rowIdx}A`}
+                            badgeNote={`PARALLEL SLOT ${i + 1}`}
+                          />
+                        ))}
                       </div>
-                    </div>
-                  )}
-                </div>
-              ))}
+                    ) : (
+                      /* Alternating Left / Right Desktop Movie Frame */
+                      <div className="grid md:grid-cols-2 md:gap-16">
+                        <div className={rowIdx % 2 === 1 ? "md:col-start-2" : ""}>
+                          <ScreenplayCard
+                            event={row.items[0]}
+                            projected={isProjected}
+                            frameCode={`${24 + rowIdx}A`}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </motion.div>
           </AnimatePresence>
+        </div>
+
+        {/* === CAMERA-THROUGH-PROJECTOR-FRAME PORTAL → ENTERS SPONSORS MARQUEE === */}
+        <div ref={portalRef} className="relative z-20 flex flex-col items-center pb-8 pt-2">
+          <div
+            className={`relative z-20 flex h-12 w-32 items-center justify-center rounded-sm border-2 transition-all duration-500 ${
+              gateLit
+                ? "border-gold-bright bg-gradient-to-b from-[#5e4226] via-[#2c1d12] to-[#120b08] shadow-[0_0_38px_rgba(242,201,114,0.72)]"
+                : "border-gold/45 bg-gradient-to-b from-[#3b2919] via-[#1f1510] to-[#0e0908] shadow-[0_10px_28px_rgba(0,0,0,0.8)]"
+            }`}
+          >
+            <div
+              className={`h-5 w-16 rounded-full border transition-all duration-500 ${
+                gateLit
+                  ? "border-[#fff6d6] bg-[radial-gradient(circle,#ffffff_0%,#ffe499_42%,#d68c2a_85%)] shadow-[0_0_26px_8px_rgba(255,222,135,0.85)]"
+                  : "border-gold/40 bg-[radial-gradient(circle,#e4b85e_0%,#3a2410_75%)]"
+              }`}
+            />
+          </div>
+
+          {/* Volumetric exit cone feeding the expanding portal frame */}
+          <motion.div
+            style={{
+              opacity: exitBeamOpacity,
+              scaleX: exitBeamScale,
+              transformOrigin: "50% 0%",
+              clipPath: "polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%)",
+              background:
+                "linear-gradient(180deg, rgba(255,246,208,0.68) 0%, rgba(242,201,114,0.34) 48%, rgba(240,202,125,0.08) 100%)",
+            }}
+            className="pointer-events-none -mt-1 h-20 w-full max-w-4xl blur-md"
+            aria-hidden="true"
+          />
+
+          {/* THE PORTAL MOVIE FRAME: expands toward camera until you pass straight through it! */}
+          <div className="relative -mt-4 flex h-56 w-full items-center justify-center overflow-hidden sm:h-64">
+            <motion.div
+              style={{
+                scale: portalFrameScale,
+                opacity: portalFrameOpacity,
+              }}
+              className="relative flex h-44 w-full max-w-lg flex-col items-center justify-center overflow-hidden rounded-sm border-[5px] border-[#e6be72] bg-[#160e0b] px-6 text-center shadow-[0_0_60px_rgba(242,201,114,0.38),inset_0_0_40px_rgba(255,228,150,0.2)] will-change-transform"
+            >
+              {/* Blazing white-gold core intensifying as camera dives through */}
+              <motion.div
+                style={{ opacity: portalCoreGlow }}
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,#fff8dc_0%,rgba(242,201,114,0.65)_48%,rgba(195,126,38,0.28)_80%)]"
+                aria-hidden="true"
+              />
+              <span className="relative z-10 font-mono text-[9px] font-bold tracking-[0.34em] text-gold-bright uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
+                REEL 03 • ENTERING FEATURE
+              </span>
+              <p className="relative z-10 mt-2 font-display text-2xl tracking-wider text-cream drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] sm:text-3xl">
+                SPONSORS MARQUEE
+              </p>
+              <span className="relative z-10 mt-2 h-px w-24 bg-gradient-to-r from-transparent via-gold-bright to-transparent" />
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>
@@ -304,9 +406,13 @@ export function TimelinePreview() {
 function ScreenplayCard({
   event,
   badgeNote,
+  projected = true,
+  frameCode,
 }: {
   event: ScreenplayEvent;
   badgeNote?: string;
+  projected?: boolean;
+  frameCode?: string;
 }) {
   return (
     <motion.article
@@ -314,8 +420,23 @@ function ScreenplayCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.55 }}
-      className="group overflow-hidden rounded-sm border border-gold/35 bg-[#191111] shadow-[0_14px_34px_rgba(0,0,0,0.5)] transition hover:border-gold-bright"
+      className={`group relative overflow-hidden rounded-sm border bg-[#191111] transition-all duration-500 ${
+        projected
+          ? "border-gold-bright/80 shadow-[0_18px_42px_rgba(0,0,0,0.62),0_0_26px_rgba(242,201,114,0.22)] brightness-105"
+          : "border-gold/25 opacity-70 shadow-[0_10px_24px_rgba(0,0,0,0.45)] brightness-90"
+      }`}
     >
+      {/* Brief warm projection gate flash sweep when illuminated */}
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-700 ${
+          projected ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          background:
+            "linear-gradient(112deg, transparent 22%, rgba(255,240,196,0.14) 48%, transparent 66%)",
+        }}
+        aria-hidden="true"
+      />
       <div className="grid sm:grid-cols-12">
         <div className="relative aspect-[16/10] w-full overflow-hidden sm:col-span-5 sm:aspect-auto">
           <Image
@@ -323,11 +444,18 @@ function ScreenplayCard({
             alt={event.title}
             fill
             sizes="(max-width: 768px) 90vw, 240px"
-            className="object-cover transition duration-500 group-hover:scale-105"
+            className={`object-cover transition duration-700 group-hover:scale-105 ${
+              projected ? "sepia-0" : "sepia-[0.5]"
+            }`}
           />
           {badgeNote && (
             <span className="absolute left-2 top-2 rounded-sm bg-black/80 px-2 py-0.5 text-[8px] font-bold tracking-widest text-gold-bright uppercase">
               {badgeNote}
+            </span>
+          )}
+          {frameCode && (
+            <span className="absolute bottom-2 left-2 rounded-[2px] bg-black/70 px-1.5 py-0.5 font-mono text-[8px] font-bold tracking-widest text-gold-bright/90">
+              FRM {frameCode}
             </span>
           )}
         </div>
