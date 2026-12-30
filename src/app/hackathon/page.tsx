@@ -1,202 +1,214 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Code2, Cpu, ShieldCheck, Terminal, Trophy, Zap } from "lucide-react";
+import { ArrowUpRight, Code2, Cpu, ShieldCheck, Sparkles, Trophy, Zap } from "lucide-react";
 import { ARCHIVE_EDITIONS } from "@/data/abhisarga";
-import { CinemaTiltCard } from "@/components/CinemaTiltCard";
+import { MarqueeHeading } from "@/components/MarqueeHeading";
 
 const TRACKS_PLACEHOLDER = [
-  { icon: Cpu, code: "MOD-01", title: "AI & Multimodal Systems (TBA)", desc: "Track details and problem statements will be published once officially released." },
-  { icon: Code2, code: "MOD-02", title: "Full-Stack & Open Innovation (TBA)", desc: "Placeholder track card for software, SaaS, and developer tooling builds." },
-  { icon: Zap, code: "MOD-03", title: "Space-Tech & Edge Compute (TBA)", desc: "Placeholder track inspired by IIIT Sri City's research ecosystem." },
-  { icon: ShieldCheck, code: "MOD-04", title: "Sustainability & Civic Tech (TBA)", desc: "Placeholder track for real-world social and climate impact prototypes." },
-];
-
-const BOOT_LINES = [
-  "> INIT 35MM-CRT TELEMETRY ... [OK]",
-  "> LOADING ABHISARGA_HACK_2027.BIN ... [READY]",
-  "> SYNCING IIIT_SRICITY ARENA ... [STANDBY]",
+  {
+    icon: Cpu,
+    code: "TRACK 01",
+    title: "AI & Multimodal Systems",
+    desc: "Track details and problem statements will be published once officially released.",
+  },
+  {
+    icon: Code2,
+    code: "TRACK 02",
+    title: "Full-Stack & Open Innovation",
+    desc: "Placeholder track card for software, SaaS, and developer tooling builds.",
+  },
+  {
+    icon: Zap,
+    code: "TRACK 03",
+    title: "Space-Tech & Edge Compute",
+    desc: "Placeholder track inspired by IIIT Sri City's research ecosystem.",
+  },
+  {
+    icon: ShieldCheck,
+    code: "TRACK 04",
+    title: "Sustainability & Civic Tech",
+    desc: "Placeholder track for real-world social and climate impact prototypes.",
+  },
 ];
 
 export default function HackathonPage() {
   const prevHackathons = ARCHIVE_EDITIONS[0].hackathons ?? [];
-  const [bootStep, setBootStep] = useState(0);
-
-  useEffect(() => {
-    const t1 = window.setTimeout(() => setBootStep(1), 220);
-    const t2 = window.setTimeout(() => setBootStep(2), 480);
-    const t3 = window.setTimeout(() => setBootStep(3), 760);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-    };
-  }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0c0a0b] pt-28 pb-24 text-cream">
-      {/* Retro 80s grid + subtle phosphor CRT vignette */}
+    <div className="relative min-h-screen overflow-hidden bg-cinema-dark pt-28 pb-24 text-cream">
+      {/* Dramatic velvet curtain backdrop — visually unified with /sponsors, /members, /contact */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[480px] overflow-hidden" aria-hidden="true">
+        <Image
+          src="/images/cinematic/footer/velvet-curtain.jpg"
+          alt=""
+          fill
+          className="object-cover object-center opacity-28"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#140f0d]/55 via-[#140f0d]/76 to-[#140f0d]" />
+      </div>
+
+      {/* Warm overhead golden stage spotlight */}
       <div
-        className="pointer-events-none fixed inset-0 opacity-20"
+        className="pointer-events-none absolute left-1/2 top-16 h-[460px] w-[780px] -translate-x-1/2 rounded-full blur-3xl"
         style={{
-          backgroundImage:
-            "linear-gradient(rgba(30,127,124,0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(214,163,75,0.2) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-        aria-hidden="true"
-      />
-      {/* Subtle CRT scanlines */}
-      <div
-        className="pointer-events-none fixed inset-0 z-[1] opacity-[0.06]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(0deg, rgba(255,255,255,0.7) 0px, rgba(255,255,255,0.7) 1px, transparent 1px, transparent 4px)",
+          background:
+            "radial-gradient(ellipse at 50% 35%, rgba(242,201,114,0.14) 0%, transparent 72%)",
         }}
         aria-hidden="true"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* 80s Broadcast CRT Terminal Hero */}
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-md border-2 border-[#2fa5a0]/65 bg-[#110c0d]/95 shadow-[0_32px_86px_rgba(0,0,0,0.82),0_0_42px_rgba(47,165,160,0.16)]"
+        {/* === 1. UNIFIED CINEMA HEADER === */}
+        <motion.header
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="text-center"
         >
-          <div className="flex items-center justify-between border-b border-gold/25 bg-[#1e1214] px-4 py-2.5 text-[11px] font-mono text-gold">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#d43b3f]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-gold" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#2fa5a0]" />
-              <span className="ml-2 tracking-wider">abhisarga@iiits:~/hackathon-2027</span>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-[#2fa5a0]">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2fa5a0]" />
-              STATUS: TBA
-            </span>
-          </div>
+          <MarqueeHeading
+            title="HACKATHON 2027"
+            subtitle="Flagship Build-A-Thon · Abhisarga ’27"
+          />
+        </motion.header>
 
-          <div className="p-8 text-center sm:p-12">
-            {/* Sequential terminal boot readout */}
-            <div className="mx-auto mb-6 max-w-md space-y-1 rounded-sm border border-[#2fa5a0]/25 bg-black/50 px-4 py-3 text-left font-mono text-[10px] text-[#66dbd6]">
-              {BOOT_LINES.slice(0, bootStep).map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-              {bootStep < 3 && (
-                <span className="inline-block h-3 w-2 animate-pulse bg-[#66dbd6]" />
-              )}
-            </div>
+        {/* === 2. FEATURE PRESENTATION HERO CARD (Burgundy & Antique Gold) === */}
+        <motion.section
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto mt-10 max-w-4xl overflow-hidden rounded-sm border-2 border-gold/45 bg-burgundy-textured px-6 py-12 text-center shadow-[0_28px_72px_rgba(0,0,0,0.62)] sm:px-12 sm:py-16"
+        >
+          {/* Ornate brass corner brackets */}
+          <span className="pointer-events-none absolute left-4 top-4 h-7 w-7 border-l-2 border-t-2 border-gold/50" aria-hidden="true" />
+          <span className="pointer-events-none absolute right-4 top-4 h-7 w-7 border-r-2 border-t-2 border-gold/50" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-4 left-4 h-7 w-7 border-b-2 border-l-2 border-gold/50" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-4 right-4 h-7 w-7 border-b-2 border-r-2 border-gold/50" aria-hidden="true" />
 
-            <p className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.26em] text-[#2fa5a0] uppercase">
-              <Terminal className="h-4 w-4" />
-              Retro-Tech Flagship Microsite
-            </p>
-            <h1 className="mt-4 font-display text-4xl tracking-wide gold-text-gradient sm:text-6xl">
-              HACKATHON 2027
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl font-serif text-base text-cream/80 sm:text-lg">
-              Build bold ideas inside a vintage cinema-meets-terminal arena. Official
-              2027 hackathon dates, tracks, rules, prize pool, and registration links
-              will be announced soon.
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-4">
-              <span className="ticket-btn cursor-not-allowed bg-[#2fa5a0]/30 px-7 py-3.5 text-xs text-cream">
-                Registration Opening Soon
-              </span>
-              <Link
-                href="/contact"
-                className="inline-flex items-center rounded-sm border border-gold/50 px-6 py-3.5 text-xs font-bold tracking-[0.18em] text-champagne uppercase transition hover:border-gold-bright hover:text-cream"
-              >
-                Partner With Hackathon
-              </Link>
-            </div>
-          </div>
-        </motion.div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-black/35 px-4 py-1 font-mono text-[10px] font-bold tracking-[0.26em] text-gold-bright uppercase">
+            <Sparkles className="h-3 w-3" />
+            March 11–13, 2027 · Details TBA
+          </span>
 
-        {/* Hardware Cartridge Track Modules */}
-        <section className="mt-20">
-          <h2 className="text-center font-display text-3xl gold-text-gradient">
-            THEMES &amp; TRACKS <span className="text-lg text-[#2fa5a0]">(PLACEHOLDER)</span>
+          <h2 className="mt-5 font-serif text-3xl font-extrabold leading-tight text-cream sm:text-4xl">
+            Where Bold Engineering Meets the Big Screen
           </h2>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+
+          <p className="mx-auto mt-4 max-w-2xl font-serif text-base leading-relaxed text-cream/80 sm:text-lg">
+            Build high-impact prototypes alongside top student teams at IIIT Sri City.
+            Official 2027 tracks, schedule, rules, prize pool, and registration links
+            will be released here soon.
+          </p>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+            <span className="ticket-btn cursor-not-allowed border border-gold/45 bg-gold/15 px-8 py-3.5 text-xs text-champagne">
+              Registration Opening Soon
+            </span>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 rounded-sm border border-gold/55 bg-black/35 px-7 py-3.5 text-xs font-bold tracking-[0.18em] text-gold-bright uppercase transition hover:border-gold-bright hover:bg-gold hover:text-charcoal"
+            >
+              Partner With Hackathon
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </motion.section>
+
+        {/* === 3. THEMES & TRACKS (Clean 2x2 Gold-Framed Cards) === */}
+        <section className="mt-24">
+          <div className="mb-12 text-center">
+            <MarqueeHeading
+              title="THEMES & TRACKS"
+              subtitle="Tentative Preview · TBA"
+              compact
+            />
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2">
             {TRACKS_PLACEHOLDER.map((t, idx) => {
               const Icon = t.icon;
               return (
-                <motion.div
+                <motion.article
                   key={t.title}
-                  initial={{ opacity: 0, y: 22 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
-                  transition={{ delay: idx * 0.08, duration: 0.55 }}
-                  data-cinema-lens
+                  transition={{ delay: idx * 0.06, duration: 0.45 }}
+                  className="group relative flex flex-col rounded-sm border border-gold/30 bg-gradient-to-b from-[#1f0d11] to-[#140b0c] p-7 shadow-[0_18px_42px_rgba(0,0,0,0.45)] transition duration-300 hover:-translate-y-1 hover:border-gold/75"
                 >
-                  <CinemaTiltCard className="relative rounded-sm border border-gold/35 bg-[#171112]/90 p-6 transition hover:border-[#2fa5a0] hover:shadow-[0_22px_48px_rgba(47,165,160,0.18)]">
-                    <span className="absolute right-4 top-4 font-mono text-[9px] font-bold tracking-widest text-[#2fa5a0]/70">
-                      {t.code}
-                    </span>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-[#2fa5a0]/40 bg-[#0d1c1c]">
-                      <Icon className="h-6 w-6 text-[#66dbd6]" />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-sm border border-gold/45 bg-burgundy/60 text-gold-bright">
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 font-serif text-xl font-bold text-cream">
-                      {t.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-cream/70">{t.desc}</p>
-                  </CinemaTiltCard>
-                </motion.div>
+                    <span className="rounded-full border border-gold/30 bg-black/30 px-3 py-0.5 font-mono text-[9px] font-bold tracking-[0.22em] text-champagne/80 uppercase">
+                      {t.code} · TBA
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 font-serif text-xl font-bold text-cream transition group-hover:text-gold-bright">
+                    {t.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-cream/75">
+                    {t.desc}
+                  </p>
+                </motion.article>
               );
             })}
           </div>
         </section>
 
-        {/* Verified Previous Edition Hackathons (Tape-Cartridge Style) */}
-        <section className="mt-20">
-          <div className="text-center">
-            <span className="inline-block rounded-full border border-gold/40 bg-burgundy/50 px-4 py-1 text-[10px] font-bold tracking-[0.25em] text-gold-bright uppercase">
-              Verified Reference • Abhisarga ’26
-            </span>
-            <h2 className="mt-3 font-display text-3xl text-cream sm:text-4xl">
-              LAST EDITION HACKATHONS
-            </h2>
+        {/* === 4. LAST EDITION HACKATHONS (Verified Abhisarga '26 Reference) === */}
+        <section className="mt-24">
+          <div className="mb-12 text-center">
+            <MarqueeHeading
+              title="LAST EDITION HACKATHONS"
+              subtitle="Verified Reference · Abhisarga ’26"
+              compact
+            />
           </div>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+
+          <div className="grid gap-6 md:grid-cols-3">
             {prevHackathons.map((h, idx) => (
-              <motion.div
+              <motion.article
                 key={h.name}
-                data-cinema-lens
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ delay: idx * 0.08 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="relative overflow-hidden rounded-sm border-2 border-gold/45 bg-burgundy/35 p-6 shadow-xl transition hover:border-gold-bright hover:shadow-[0_26px_54px_rgba(0,0,0,0.72),0_0_24px_rgba(242,201,114,0.2)]"
+                transition={{ delay: idx * 0.06, duration: 0.45 }}
+                className="flex h-full flex-col justify-between rounded-sm border border-gold/40 bg-burgundy-textured p-6 shadow-[0_20px_48px_rgba(0,0,0,0.5)] transition duration-300 hover:-translate-y-1 hover:border-gold-bright"
               >
-                <div className="flex items-center justify-between border-b border-gold/20 pb-3">
-                  <Trophy className="h-5 w-5 text-gold-bright" />
-                  <span className="font-mono text-xs font-bold text-[#66dbd6]">
-                    {h.participants}
-                  </span>
+                <div>
+                  <div className="flex items-center justify-between border-b border-gold/25 pb-3">
+                    <Trophy className="h-5 w-5 text-gold-bright" />
+                    <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-champagne uppercase">
+                      {h.participants}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-serif text-2xl font-bold text-cream">
+                    {h.name}
+                  </h3>
+                  <p className="mt-1 font-display text-xl text-gold-bright">
+                    {h.prize}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-cream/75">
+                    {h.description}
+                  </p>
                 </div>
-                <h3 className="mt-4 font-serif text-2xl font-bold text-cream">
-                  {h.name}
-                </h3>
-                <p className="mt-1 font-display text-xl text-gold-bright">
-                  {h.prize}
-                </p>
-                <p className="mt-3 text-xs leading-relaxed text-cream/75">
-                  {h.description}
-                </p>
-              </motion.div>
+              </motion.article>
             ))}
           </div>
         </section>
 
-        {/* Timeline & Rules Notice */}
+        {/* === 5. TIMELINE & RULES NOTICES === */}
         <section className="mt-20 grid gap-6 md:grid-cols-2">
-          <div className="rounded-sm border border-gold/30 bg-[#140d0e] p-6">
-            <h3 className="font-mono text-sm font-bold tracking-widest text-gold uppercase">
-              // TIMELINE &amp; JUDGING
+          <div className="rounded-sm border border-gold/30 bg-[#170e0f] p-7">
+            <p className="font-mono text-[10px] font-bold tracking-[0.26em] text-gold uppercase">
+              Schedule
+            </p>
+            <h3 className="mt-2 font-serif text-xl font-bold text-cream">
+              Timeline &amp; Judging
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-cream/75">
               Official check-in timings, hacking duration, mentorship rounds, and
@@ -204,9 +216,12 @@ export default function HackathonPage() {
               March 11–13, 2027.
             </p>
           </div>
-          <div className="rounded-sm border border-gold/30 bg-[#140d0e] p-6">
-            <h3 className="font-mono text-sm font-bold tracking-widest text-gold uppercase">
-              // RULES &amp; RULEBOOK
+          <div className="rounded-sm border border-gold/30 bg-[#170e0f] p-7">
+            <p className="font-mono text-[10px] font-bold tracking-[0.26em] text-gold uppercase">
+              Guidelines
+            </p>
+            <h3 className="mt-2 font-serif text-xl font-bold text-cream">
+              Rules &amp; Rulebook
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-cream/75">
               Eligibility rules, team size limits, IP policy, and the downloadable

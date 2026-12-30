@@ -31,14 +31,13 @@ const ROUTE_LABELS: Record<string, string> = {
   "/sponsors": "Cueing our partners...",
   "/archive": "Unlocking the film vault...",
   "/merchandise": "Opening the merch studio...",
-  "/hackathon": "Booting the retro-tech terminal...",
+  "/hackathon": "Opening the hackathon arena...",
   "/members": "Loading cast & crew credits...",
   "/faq": "Flipping to the script notes...",
   "/contact": "Connecting to the box office...",
 };
 
 const ROUTE_TONES: Record<string, LoaderTone> = {
-  "/hackathon": "crt",
   "/archive": "sepia",
 };
 
