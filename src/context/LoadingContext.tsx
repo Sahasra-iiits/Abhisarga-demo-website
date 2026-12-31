@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { GlobalPhoenixLoader } from "@/components/GlobalPhoenixLoader";
+import { GlobalPhoenixLoader, type LoaderTone } from "@/components/GlobalPhoenixLoader";
 
 interface LoadingContextValue {
   startLoading: (message?: string) => void;
@@ -31,15 +31,19 @@ const ROUTE_LABELS: Record<string, string> = {
   "/sponsors": "Cueing our partners...",
   "/archive": "Unlocking the film vault...",
   "/merchandise": "Opening the merch studio...",
-  "/hackathon": "Booting the retro-tech terminal...",
+  "/hackathon": "Opening the hackathon arena...",
   "/members": "Loading cast & crew credits...",
   "/faq": "Flipping to the script notes...",
   "/contact": "Connecting to the box office...",
 };
 
+const ROUTE_TONES: Record<string, LoaderTone> = {
+  "/archive": "sepia",
+};
+
 /**
  * Global Phoenix Loader Manager:
- * 1. Displays the full-screen animated transparent Phoenix loader on EVERY route/path change
+ * 1. Displays the destination-tinted 35mm Phoenix leader on route changes
  *    (except initial `/` mount where the interactive Torch & Camera intro plays first).
  * 2. Also exposes startLoading / setProgress / stopLoading for async data operations.
  */
@@ -50,6 +54,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   const [visible, setVisible] = useState(false);
   const [progress, setProgressState] = useState(0);
   const [message, setMessage] = useState(STATUS_MESSAGES[0]);
+  const [tone, setTone] = useState<LoaderTone>("burgundy");
 
   const activeCountRef = useRef(0);
   const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,7 +83,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Show the animated transparent Phoenix loader on every route/path transition
+  // Show the animated flying Phoenix loader briefly on route/path changes (snappy ~480ms so navigation stays fast)
   useEffect(() => {
     if (prevPathRef.current === null) {
       prevPathRef.current = pathname;
@@ -89,17 +94,17 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
 
     clearRouteTimers();
     setMessage(ROUTE_LABELS[pathname] ?? "Developing the film...");
-    setProgressState(18);
+    setTone(ROUTE_TONES[pathname] ?? "burgundy");
+    setProgressState(42);
     setVisible(true);
 
     routeTimersRef.current = [
-      setTimeout(() => setProgressState(54), 220),
-      setTimeout(() => setProgressState(84), 480),
-      setTimeout(() => setProgressState(100), 740),
+      setTimeout(() => setProgressState(84), 120),
+      setTimeout(() => setProgressState(100), 230),
       setTimeout(() => {
         setVisible(false);
         setProgressState(0);
-      }, 1050),
+      }, 380),
     ];
   }, [pathname]);
 
@@ -146,7 +151,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   return (
     <LoadingContext.Provider value={{ startLoading, setProgress, stopLoading }}>
       {children}
-      <GlobalPhoenixLoader visible={visible} progress={progress} message={message} />
+      <GlobalPhoenixLoader visible={visible} progress={progress} message={message} tone={tone} />
     </LoadingContext.Provider>
   );
 }

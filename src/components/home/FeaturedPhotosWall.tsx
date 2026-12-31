@@ -431,12 +431,17 @@ function PolaroidCard({
   return (
     <motion.button
       type="button"
+      data-cinema-lens
       onClick={onSelect}
       style={{ ["--base-tilt" as string]: `${item.tilt}deg` }}
-      whileHover={{ scale: 1.09, rotate: 0, zIndex: 30, y: -6 }}
-      animate={{ opacity: dimmed ? 0.3 : 1, filter: dimmed ? "grayscale(0.7)" : "grayscale(0)" }}
-      transition={{ type: "spring", stiffness: 320, damping: 22 }}
-      className="animate-sway group relative w-full max-w-[230px] cursor-pointer rounded-[2px] bg-[#f5e9d3] p-2.5 pb-6 text-left shadow-[0_16px_34px_rgba(0,0,0,0.58)] ring-1 ring-gold/25 transition-shadow hover:shadow-[0_0_38px_rgba(242,201,114,0.68),0_26px_52px_rgba(0,0,0,0.75)]"
+      initial={{ opacity: 0, y: 24, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      whileHover={{ scale: 1.1, rotate: 0, zIndex: 30, y: -10, rotateX: 3 }}
+      transition={{ type: "spring", stiffness: 300, damping: 22 }}
+      className={`animate-sway group relative w-full max-w-[230px] cursor-pointer rounded-[2px] bg-[#f5e9d3] p-2.5 pb-6 text-left shadow-[0_22px_46px_rgba(0,0,0,0.66)] ring-1 ring-gold/25 transition-[box-shadow,opacity,filter] duration-300 hover:shadow-[0_0_42px_rgba(242,201,114,0.72),0_32px_64px_rgba(0,0,0,0.82)] ${
+        dimmed ? "opacity-30 grayscale-[0.7]" : "opacity-100 grayscale-0"
+      }`}
     >
       {item.clipType === "binder" ? <BinderClip /> : <WoodClip />}
       <div className={`relative w-full overflow-hidden bg-charcoal ${aspectClass}`}>
@@ -444,9 +449,9 @@ function PolaroidCard({
           src={item.src}
           alt={item.alt}
           fill
-          className="object-cover transition duration-500 group-hover:scale-105"
+          className="photo-develop object-cover transition duration-500 group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/28 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
       </div>
       <div className="mt-2.5 flex items-center justify-between px-0.5">
         <p className="font-hand text-xl font-semibold leading-none text-charcoal">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 
@@ -56,7 +57,20 @@ export function EnvelopeLetterModal({
 
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const closingRef = useRef(false);
+  const [mounted, setMounted] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
+  const [letterTilt, setLetterTilt] = useState({ rx: 0, ry: 0 });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isInteractive) return;
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    setLetterTilt({ rx: -ny * 4.5, ry: nx * 5.2 });
+  };
 
   const handleClose = useCallback(() => {
     if (closingRef.current) return;
@@ -71,8 +85,9 @@ export function EnvelopeLetterModal({
     tl.timeScale(1.65).reverse();
   }, [onClose]);
 
-  // Build master reversible GSAP 3D timeline once on mount
+  // Build master reversible GSAP 3D timeline once mounted in portal
   useEffect(() => {
+    if (!mounted) return;
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -257,9 +272,9 @@ export function EnvelopeLetterModal({
         )
         .to(bottomCreaseShadowRef.current, { opacity: 0.12, duration: 0.3 }, 1.2)
 
-        // 8–10. Staggered reveal: question heading first, then answer, then controls
+        // 8–10. Staggered reveal: question heading first, then crisp answer, then controls
         .to(qTextRef.current, { opacity: 1, y: 0, duration: 0.24 }, 1.28)
-        .to(aTextRef.current, { opacity: 1, y: 0, duration: 0.28 }, 1.38)
+        .to(aTextRef.current, { opacity: 1, y: 0, duration: 0.3 }, 1.36)
         .to(footerRef.current, { opacity: 1, y: 0, duration: 0.22 }, 1.44);
 
       tlRef.current = tl;
@@ -270,7 +285,7 @@ export function EnvelopeLetterModal({
       tlRef.current = null;
       ctx.revert();
     };
-  }, []);
+  }, [mounted]);
 
   // Keyboard support: Escape reverses cleanly, arrows navigate
   useEffect(() => {
@@ -283,19 +298,23 @@ export function EnvelopeLetterModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleClose, isInteractive, onNext, onPrev]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       ref={stageRef}
       role="dialog"
       aria-modal="true"
       aria-label={question.question}
-      className="fixed inset-0 z-[180] flex items-center justify-center p-4"
+      onPointerMove={handleStagePointerMove}
+      onPointerLeave={() => setLetterTilt({ rx: 0, ry: 0 })}
+      className="fixed inset-0 z-[210] flex items-center justify-center overflow-y-auto p-4"
     >
       {/* Dim backdrop */}
       <div
         ref={backdropRef}
         onClick={handleClose}
-        className="absolute inset-0 bg-black/88 backdrop-blur-md"
+        className="absolute inset-0 bg-black/82 backdrop-blur-sm"
       />
 
       {/* 3D Perspective Stage */}
@@ -444,6 +463,10 @@ export function EnvelopeLetterModal({
           style={{
             transformStyle: "preserve-3d",
             perspective: 1200,
+            transform: isInteractive
+              ? `rotateX(${letterTilt.rx}deg) rotateY(${letterTilt.ry}deg)`
+              : undefined,
+            transition: isInteractive ? "transform 220ms ease-out" : undefined,
           }}
           className={`relative w-full drop-shadow-[0_36px_80px_rgba(0,0,0,0.88)] ${
             isInteractive ? "pointer-events-auto" : "pointer-events-none"
@@ -571,6 +594,7 @@ export function EnvelopeLetterModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

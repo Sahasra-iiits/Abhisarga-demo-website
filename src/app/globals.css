@@ -86,15 +86,130 @@ body {
     radial-gradient(ellipse at 50% 100%, rgba(75, 7, 20, 0.35) 0%, transparent 60%);
 }
 
-/* Subtle global film grain overlay */
+/* Subtle global film grain overlay — isolated onto its own GPU layer so scroll never repaints feTurbulence */
 .film-grain {
   position: fixed;
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.055;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  opacity: 0.04;
+  transform: translateZ(0);
+  will-change: transform;
+  contain: strict;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ===== GOATED CINEMA LIGHTING, MARQUEE & PAPER MECHANICS ===== */
+@keyframes marqueeChase {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1.08);
+    box-shadow: 0 0 8px 2px rgba(255, 240, 184, 0.95), 0 0 18px 4px rgba(242, 185, 76, 0.72);
+  }
+  45% {
+    opacity: 0.34;
+    transform: scale(0.86);
+    box-shadow: 0 0 2px 0px rgba(242, 185, 76, 0.3);
+  }
+}
+
+.marquee-chase-bulb {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 38% 35%, #fffef5 0%, #ffe699 48%, #cf8f2a 100%);
+  animation: marqueeChase 1.8s ease-in-out infinite;
+}
+
+.marquee-rail-hot .marquee-chase-bulb {
+  animation-duration: 0.9s;
+}
+
+@keyframes filmLeakPulse {
+  0%, 100% { opacity: 0.52; transform: scaleX(1); }
+  50% { opacity: 0.92; transform: scaleX(1.06); }
+}
+
+.animate-film-leak {
+  animation: filmLeakPulse 5.2s ease-in-out infinite;
+}
+
+@keyframes projectorFlicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  94% { opacity: 0.88; }
+  96% { opacity: 0.98; }
+  98% { opacity: 0.91; }
+}
+
+.animate-projector-flicker {
+  animation: projectorFlicker 6.5s linear infinite;
+}
+
+@keyframes photoDevelop {
+  0% {
+    filter: brightness(0.28) contrast(1.45) sepia(0.85) saturate(0.25);
+  }
+  55% {
+    filter: brightness(0.82) contrast(1.18) sepia(0.35) saturate(0.72);
+  }
+  100% {
+    filter: brightness(1) contrast(1) sepia(0.1) saturate(1);
+  }
+}
+
+.photo-develop {
+  animation: photoDevelop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Ink / print reveal for physical paper letter */
+@keyframes inkReveal {
+  0% {
+    clip-path: inset(0% 0% 100% 0%);
+    opacity: 0.2;
+    filter: blur(1.2px);
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0%);
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+.ink-reveal {
+  animation: inkReveal 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Perforation zigzag edge for Golden Ticket stub */
+.ticket-perforation-v {
+  background-image: radial-gradient(circle at 0 6px, #0c0807 4px, transparent 4.5px);
+  background-size: 8px 14px;
+  background-repeat: repeat-y;
+}
+
+/* End credits slow theatrical drift */
+@keyframes creditsRoll {
+  0% { transform: translateY(0%); }
+  100% { transform: translateY(-50%); }
+}
+
+.animate-credits-roll {
+  animation: creditsRoll 28s linear infinite;
+}
+
+.animate-credits-roll:hover {
+  animation-play-state: paused;
+}
+
+/* Stage beam sweep */
+@keyframes trussBeamSwing {
+  0%, 100% { transform: rotate(-11deg); opacity: 0.28; }
+  50% { transform: rotate(11deg); opacity: 0.48; }
+}
+
+.animate-truss-beam {
+  animation: trussBeamSwing 9s ease-in-out infinite;
 }
 
 /* ===== FILM STRIP SPROCKET HOLES ===== */
@@ -332,7 +447,14 @@ body {
   .animate-twinkle,
   .animate-float-slow,
   .animate-spin-slow,
-  .marquee-bulb {
+  .animate-film-leak,
+  .animate-projector-flicker,
+  .animate-credits-roll,
+  .animate-truss-beam,
+  .marquee-bulb,
+  .marquee-chase-bulb,
+  .photo-develop,
+  .ink-reveal {
     animation: none !important;
   }
   html {
