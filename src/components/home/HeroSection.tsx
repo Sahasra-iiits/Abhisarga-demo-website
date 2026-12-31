@@ -70,10 +70,13 @@ export function HeroSection() {
   const trailRibbonRef = useRef<HTMLDivElement | null>(null);
   const burstFlashRef = useRef<HTMLDivElement | null>(null);
   const shardRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const convergeBeamRef = useRef<HTMLDivElement | null>(null);
+  const secondRevealRef = useRef<HTMLDivElement | null>(null);
+  const secondReelRef = useRef<HTMLImageElement | null>(null);
+  const frameCounterRef = useRef<HTMLSpanElement | null>(null);
+  const cueDotRef = useRef<HTMLDivElement | null>(null);
+  const lastFrameNumRef = useRef<number>(1);
   const beamLeftRef = useRef<HTMLDivElement | null>(null);
   const beamRightRef = useRef<HTMLDivElement | null>(null);
-  const burnBloomRef = useRef<HTMLDivElement | null>(null);
   const dustRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   const [introBoost, setIntroBoost] = useState(false);
@@ -129,16 +132,30 @@ export function HeroSection() {
           scrollTrigger: {
             trigger: heroRef.current,
             start: "top top",
-            end: "bottom top",
+            end: "+=125%",
+            pin: true,
+            anticipatePin: 1,
             scrub: 0.55,
             onUpdate: (self) => {
               // Mutate img src directly on the DOM ref — ZERO React re-renders during scroll!
-              const nextIdx = self.progress > 0.1
-                ? Math.floor(self.progress * PHOENIX_FRAME_COUNT * 3.1) % PHOENIX_FRAME_COUNT
-                : 2;
+              const nextIdx =
+                self.progress > 0.04
+                  ? Math.floor(self.progress * PHOENIX_FRAME_COUNT * 4.0) %
+                    PHOENIX_FRAME_COUNT
+                  : 2;
               if (nextIdx !== frameIdxRef.current && phoenixImgRef.current) {
                 frameIdxRef.current = nextIdx;
                 phoenixImgRef.current.src = PHOENIX_FRAMES[nextIdx];
+              }
+              // Non-linear 35mm frame counter: slow Frames 01→15 (0.00–0.75), brisk Frames 15→20 (0.75–1.00)
+              const p = self.progress;
+              const frameNum =
+                p <= 0.75
+                  ? Math.min(15, Math.max(1, 1 + Math.round((p / 0.75) * 14)))
+                  : Math.min(20, Math.max(15, 15 + Math.round(((p - 0.75) / 0.25) * 5)));
+              if (frameNum !== lastFrameNumRef.current && frameCounterRef.current) {
+                lastFrameNumRef.current = frameNum;
+                frameCounterRef.current.textContent = String(frameNum).padStart(2, "0");
               }
             },
           },
@@ -220,36 +237,55 @@ export function HeroSection() {
             0.14
           )
           .to(trailRibbonRef.current, { opacity: 0, scaleY: 2.8, duration: 0.22 }, 0.48)
-          // === CONTROLLED PHOENIX EXPLOSION (0.52 → 0.58) ===
+          // === CONTROLLED PHOENIX EXPLOSION (0.72 → 0.80, fast payoff after Frame 15) ===
           .to(
             flyingPhoenixRef.current,
             {
               scale: 1.48,
               opacity: 0,
               ease: "power3.out",
-              duration: 0.14,
+              duration: 0.1,
             },
-            0.52
+            0.72
           )
           .fromTo(
             burstFlashRef.current,
             { opacity: 0, scale: 0.3 },
-            { opacity: 1, scale: 1.65, ease: "power3.out", duration: 0.1 },
-            0.52
+            { opacity: 1, scale: 1.65, ease: "power3.out", duration: 0.07 },
+            0.72
           )
           .to(
             burstFlashRef.current,
-            { opacity: 0, scale: 2.6, ease: "power2.out", duration: 0.26 },
-            0.62
+            { opacity: 0, scale: 2.6, ease: "power2.out", duration: 0.16 },
+            0.79
           );
 
-        // Fragments explode outward from Phoenix peak, then curve downward into a spotlight column!
+        // === SECOND REVEAL: rises smoothly through slow phase (0.38 → 0.72) ===
+        tl.fromTo(
+          secondRevealRef.current,
+          { opacity: 0, scale: 0.84, y: 26 },
+          {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            ease: "power3.out",
+            duration: 0.34,
+          },
+          0.38
+        ).fromTo(
+          secondReelRef.current,
+          { rotate: -18, scale: 0.86, opacity: 0 },
+          { rotate: 42, scale: 1.05, opacity: 0.24, ease: "none", duration: 0.62 },
+          0.38
+        );
+
+        // Fast shard burst & fade-out across Frames 15 → 24 (0.72 → 0.96)
         shardRefs.current.forEach((el, i) => {
           if (!el) return;
           const s = EXPLOSION_SHARDS[i];
           tl.fromTo(
             el,
-            { x: 0, y: 0, scale: 0.15, opacity: 0, rotate: 0 },
+            { x: 0, y: 0, scale: 0.18, opacity: 0, rotate: 0 },
             {
               x: s.burstX,
               y: s.burstY,
@@ -257,35 +293,34 @@ export function HeroSection() {
               opacity: 1,
               rotate: s.rot,
               ease: "power3.out",
-              duration: 0.18,
+              duration: 0.12,
             },
-            0.52
+            0.72
           ).to(
             el,
             {
-              x: s.convergeX,
-              y: s.convergeY,
-              scale: 0.45,
+              x: s.burstX * 1.25,
+              y: s.burstY * 1.25,
+              scale: s.scale * 0.5,
               opacity: 0,
-              rotate: s.rot * 1.4,
+              rotate: s.rot * 1.35,
               ease: "power2.in",
-              duration: 0.26,
+              duration: 0.13,
             },
-            0.7
+            0.84
           );
         });
 
-        // Converged particles BECOME the vertical spotlight beam opening the curtains below!
+        // Quick cinema changeover cue-dot right as Frame 24 completes
         tl.fromTo(
-          convergeBeamRef.current,
-          { scaleX: 0.18, scaleY: 0.2, opacity: 0 },
-          { scaleX: 1.05, scaleY: 1, opacity: 0.96, ease: "power2.out", duration: 0.34 },
-          0.62
-        ).fromTo(
-          burnBloomRef.current,
-          { opacity: 0, scale: 0.72 },
-          { opacity: 0.96, scale: 1.28, ease: "power2.inOut", duration: 0.38 },
-          0.6
+          cueDotRef.current,
+          { opacity: 0, scale: 0.5 },
+          { opacity: 1, scale: 1.15, ease: "power2.out", duration: 0.06 },
+          0.9
+        ).to(
+          cueDotRef.current,
+          { opacity: 0.25, scale: 0.9, ease: "power1.inOut", duration: 0.04 },
+          0.96
         );
 
         dustRefs.current.forEach((node, i) => {
@@ -304,7 +339,7 @@ export function HeroSection() {
         });
       });
 
-      // Mobile controlled camera push & burst
+      // Mobile controlled camera push
       mm.add("(max-width: 767px)", () => {
         gsap.to(bgDollyRef.current, {
           scale: 1.15,
@@ -313,7 +348,7 @@ export function HeroSection() {
             trigger: heroRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.5,
+            scrub: 0.4,
           },
         });
         gsap.to(titleMetaRef.current, {
@@ -324,23 +359,9 @@ export function HeroSection() {
             trigger: heroRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.5,
+            scrub: 0.4,
           },
         });
-        gsap.fromTo(
-          burnBloomRef.current,
-          { opacity: 0 },
-          {
-            opacity: 0.85,
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroRef.current,
-              start: "50% top",
-              end: "bottom top",
-              scrub: 0.5,
-            },
-          }
-        );
       });
     }, heroRef);
 
@@ -365,7 +386,7 @@ export function HeroSection() {
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       style={{ perspective: 1300 }}
-      className="relative flex min-h-[115vh] w-full flex-col items-center justify-center overflow-hidden bg-[#120608] pt-14"
+      className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#120608] pt-14"
     >
       {/* Seamless brightness settle right after interactive Torch Loader dismisses */}
       <motion.div
@@ -467,7 +488,7 @@ export function HeroSection() {
         ))}
       </div>
 
-      {/* Foreground proscenium drape & balcony silhouette rushing past camera */}
+      {/* Foreground soft side-drape feathering (no hard bottom black band!) */}
       <div
         ref={fgSilhouetteRef}
         className="pointer-events-none absolute inset-0 z-[8] will-change-transform"
@@ -477,21 +498,14 @@ export function HeroSection() {
           className="absolute inset-y-0 left-0 w-16 sm:w-28 md:w-36"
           style={{
             background:
-              "linear-gradient(90deg, rgba(10,3,5,0.94) 0%, rgba(42,5,12,0.58) 52%, transparent 100%)",
+              "linear-gradient(90deg, rgba(10,3,5,0.92) 0%, rgba(42,5,12,0.48) 52%, transparent 100%)",
           }}
         />
         <div
           className="absolute inset-y-0 right-0 w-16 sm:w-28 md:w-36"
           style={{
             background:
-              "linear-gradient(270deg, rgba(10,3,5,0.94) 0%, rgba(42,5,12,0.58) 52%, transparent 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-28 sm:h-36"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 118%, rgba(8,4,4,0.98) 44%, rgba(16,6,8,0.68) 72%, transparent 100%)",
+              "linear-gradient(270deg, rgba(10,3,5,0.92) 0%, rgba(42,5,12,0.48) 52%, transparent 100%)",
           }}
         />
       </div>
@@ -509,9 +523,9 @@ export function HeroSection() {
         aria-hidden="true"
       />
 
-      {/* === PHOENIX PEAK TRANSFORMATION STAGE (CENTERED) === */}
+      {/* === PHOENIX PEAK TRANSFORMATION STAGE (CENTERED INSIDE PINNED HERO) === */}
       <div
-        className="pointer-events-none fixed left-1/2 top-[44%] z-30 hidden -translate-x-1/2 -translate-y-1/2 md:block"
+        className="pointer-events-none absolute left-1/2 top-[46%] z-30 hidden -translate-x-1/2 -translate-y-1/2 md:block"
         aria-hidden="true"
       >
         {/* Flying 9-frame ticket-carrying Phoenix */}
@@ -548,7 +562,7 @@ export function HeroSection() {
           className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
         />
 
-        {/* 24 Meaningful Golden Fragments: film shards, feathers & sparks curving downward */}
+        {/* 24 Meaningful Golden Fragments: film shards, feathers & sparks bursting outward */}
         <div className="absolute left-1/2 top-1/2">
           {EXPLOSION_SHARDS.map((s, i) => (
             <span
@@ -569,29 +583,73 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Descending Spotlight Column Formed by Converged Phoenix Fragments */}
+      {/* === SECOND REVEAL: Premiere Crest emerging directly behind the soaring Phoenix === */}
       <div
-        ref={convergeBeamRef}
-        style={{
-          opacity: 0,
-          transformOrigin: "50% 0%",
-          clipPath: "polygon(40% 0%, 60% 0%, 100% 100%, 0% 100%)",
-          background:
-            "linear-gradient(180deg, rgba(255,244,200,0.72) 0%, rgba(242,201,114,0.4) 55%, rgba(214,142,54,0.14) 100%)",
-        }}
-        className="pointer-events-none absolute bottom-0 left-1/2 z-[18] hidden h-[60%] w-[72vw] max-w-5xl -translate-x-1/2 blur-2xl md:block"
+        ref={secondRevealRef}
+        style={{ opacity: 0 }}
+        className="pointer-events-none absolute inset-0 z-[15] hidden flex-col items-center justify-center px-6 text-center will-change-transform md:flex"
         aria-hidden="true"
-      />
+      >
+        {/* Subtle rotating antique gold film reel watermark */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={secondReelRef}
+          src="/assets/realistic-reel.jpg"
+          alt=""
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute h-[340px] w-[340px] rounded-full object-cover mix-blend-screen will-change-transform lg:h-[420px] lg:w-[420px]"
+          draggable={false}
+        />
 
-      {/* Bottom warm spotlight / film-burn bloom opening AboutPreview */}
+        {/* Soft warm halo behind text for crisp auditorium readability */}
+        <div
+          className="pointer-events-none absolute h-64 w-[560px] rounded-full blur-3xl"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgba(18,5,8,0.72) 0%, rgba(75,7,20,0.34) 48%, transparent 76%)",
+          }}
+        />
+
+        <div className="relative z-10 flex flex-col items-center">
+          <p className="font-mono text-[11px] font-bold tracking-[0.38em] text-gold-bright uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            ✦ IIIT Sri City Presents ✦
+          </p>
+          <p className="mt-3 font-display text-4xl tracking-[0.06em] text-[#f6e4bf] drop-shadow-[0_8px_28px_rgba(0,0,0,0.9)] lg:text-6xl">
+            RETRO &amp; INDIAN CINEMA
+          </p>
+          <div className="mt-4 flex items-center gap-4">
+            <span className="h-px w-14 bg-gradient-to-r from-transparent to-gold-bright/80" />
+            <span className="font-hand text-2xl text-gold-bright lg:text-3xl">
+              Three Days. Endless Stories.
+            </span>
+            <span className="h-px w-14 bg-gradient-to-l from-transparent to-gold-bright/80" />
+          </div>
+          <div className="mt-5 inline-flex items-center gap-3 rounded-sm border border-gold/60 bg-burgundy/80 px-5 py-1.5 font-mono text-[11px] font-bold tracking-[0.26em] text-champagne uppercase shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
+            <span>MARCH 11–13, 2027</span>
+            <span className="text-gold-bright">•</span>
+            <span>ABHISARGA ’27</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Live 35mm Reel Frame Counter (top-left viewfinder, clear of bottom controls) */}
       <div
-        ref={burnBloomRef}
-        style={{
-          opacity: 0,
-          background:
-            "radial-gradient(ellipse at 50% 100%, rgba(255,228,148,0.78) 0%, rgba(214,142,54,0.38) 38%, rgba(105,13,28,0.22) 62%, transparent 82%)",
-        }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[19] h-72"
+        className="pointer-events-none absolute left-6 top-24 z-40 hidden items-center gap-2 rounded-sm border border-gold/45 bg-black/55 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.22em] text-champagne uppercase backdrop-blur-sm md:flex"
+        aria-hidden="true"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-gold-bright shadow-[0_0_6px_#F2C972]" />
+        <span>FRAME</span>
+        <span ref={frameCounterRef} className="text-gold-bright">
+          01
+        </span>
+        <span className="text-gold/60">/ 20</span>
+      </div>
+
+      {/* Classic Cinema Reel-Changeover Cue-Dot (top-right before unpinning) */}
+      <div
+        ref={cueDotRef}
+        style={{ opacity: 0 }}
+        className="pointer-events-none absolute right-10 top-24 z-40 hidden h-6 w-6 rounded-full border-2 border-[#fff3cb] bg-gold-bright shadow-[0_0_24px_8px_rgba(242,201,114,0.85)] md:block"
         aria-hidden="true"
       />
 

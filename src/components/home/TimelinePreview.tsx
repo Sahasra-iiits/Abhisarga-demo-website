@@ -34,24 +34,13 @@ interface GroupedRow {
 export function TimelinePreview() {
   const [activeDay, setActiveDay] = useState<1 | 2 | 3>(1);
   const [projectedIndex, setProjectedIndex] = useState(0);
-  const [gateLit, setGateLit] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const portalRef = useRef<HTMLDivElement | null>(null);
 
   // Track the exact filmstrip container so the unrolling leading edge stays locked to the viewport center line
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ["start 62%", "end 58%"],
   });
-
-  // Portal scroll: zooms the viewer right THROUGH the projected movie frame into Sponsors!
-  const { scrollYProgress: portalProgress } = useScroll({
-    target: portalRef,
-    offset: ["start 88%", "end 28%"],
-  });
-  const portalFrameScale = useTransform(portalProgress, [0, 0.55, 1], [0.76, 1.06, 2.35]);
-  const portalFrameOpacity = useTransform(portalProgress, [0, 0.25, 0.85, 1], [0.55, 1, 1, 0.2]);
-  const portalCoreGlow = useTransform(portalProgress, [0.2, 0.8, 1], [0.15, 0.72, 1]);
 
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -69,9 +58,6 @@ export function TimelinePreview() {
   const unrollClip = useTransform(smoothProgress, [0, 1], ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"]);
   // Travelling warm projector glow tracks exact leading edge of the unrolling filmstrip
   const particleTop = useTransform(smoothProgress, [0, 1], ["0%", "100%"]);
-  // Projector exit gate flare intensifies sharply as film reaches the bottom end
-  const exitBeamOpacity = useTransform(smoothProgress, [0.72, 0.96, 1], [0.12, 0.88, 1]);
-  const exitBeamScale = useTransform(smoothProgress, [0.72, 1], [0.55, 1.18]);
 
   const day = SCREENPLAY_DAYS.find((d) => d.day === activeDay) ?? SCREENPLAY_DAYS[0];
 
@@ -95,17 +81,11 @@ export function TimelinePreview() {
   // Illuminate each film frame sequentially — only calls setState when index actually changes!
   useEffect(() => {
     let lastIdx = -1;
-    let lastGate = false;
     return smoothProgress.on("change", (v) => {
       const idx = Math.floor(v * (rows.length + 0.35));
       if (idx !== lastIdx) {
         lastIdx = idx;
         setProjectedIndex(idx);
-      }
-      const gate = v > 0.84;
-      if (gate !== lastGate) {
-        lastGate = gate;
-        setGateLit(gate);
       }
     });
   }, [smoothProgress, rows.length]);
@@ -348,64 +328,6 @@ export function TimelinePreview() {
               })}
             </motion.div>
           </AnimatePresence>
-        </div>
-
-        {/* === CAMERA-THROUGH-PROJECTOR-FRAME PORTAL → ENTERS SPONSORS MARQUEE === */}
-        <div ref={portalRef} className="relative z-20 flex flex-col items-center pb-8 pt-2">
-          <div
-            className={`relative z-20 flex h-12 w-32 items-center justify-center rounded-sm border-2 transition-all duration-500 ${
-              gateLit
-                ? "border-gold-bright bg-gradient-to-b from-[#5e4226] via-[#2c1d12] to-[#120b08] shadow-[0_0_38px_rgba(242,201,114,0.72)]"
-                : "border-gold/45 bg-gradient-to-b from-[#3b2919] via-[#1f1510] to-[#0e0908] shadow-[0_10px_28px_rgba(0,0,0,0.8)]"
-            }`}
-          >
-            <div
-              className={`h-5 w-16 rounded-full border transition-all duration-500 ${
-                gateLit
-                  ? "border-[#fff6d6] bg-[radial-gradient(circle,#ffffff_0%,#ffe499_42%,#d68c2a_85%)] shadow-[0_0_26px_8px_rgba(255,222,135,0.85)]"
-                  : "border-gold/40 bg-[radial-gradient(circle,#e4b85e_0%,#3a2410_75%)]"
-              }`}
-            />
-          </div>
-
-          {/* Volumetric exit cone feeding the expanding portal frame */}
-          <motion.div
-            style={{
-              opacity: exitBeamOpacity,
-              scaleX: exitBeamScale,
-              transformOrigin: "50% 0%",
-              clipPath: "polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%)",
-              background:
-                "linear-gradient(180deg, rgba(255,246,208,0.68) 0%, rgba(242,201,114,0.34) 48%, rgba(240,202,125,0.08) 100%)",
-            }}
-            className="pointer-events-none -mt-1 h-20 w-full max-w-4xl blur-md"
-            aria-hidden="true"
-          />
-
-          {/* THE PORTAL MOVIE FRAME: expands toward camera until you pass straight through it! */}
-          <div className="relative -mt-4 flex h-56 w-full items-center justify-center overflow-hidden sm:h-64">
-            <motion.div
-              style={{
-                scale: portalFrameScale,
-                opacity: portalFrameOpacity,
-              }}
-              className="relative flex h-44 w-full max-w-lg flex-col items-center justify-center overflow-hidden rounded-sm border-[5px] border-[#e6be72] bg-[#160e0b] px-6 text-center shadow-[0_0_60px_rgba(242,201,114,0.38),inset_0_0_40px_rgba(255,228,150,0.2)] will-change-transform"
-            >
-              {/* Blazing white-gold core intensifying as camera dives through */}
-              <motion.div
-                style={{ opacity: portalCoreGlow }}
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,#fff8dc_0%,rgba(242,201,114,0.65)_48%,rgba(195,126,38,0.28)_80%)]"
-                aria-hidden="true"
-              />
-              <span className="relative z-10 font-mono text-[9px] font-bold tracking-[0.34em] text-gold-bright uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.75)]">
-                REEL 03 • ENTERING FEATURE
-              </span>
-              <p className="relative z-10 mt-2 font-display text-2xl tracking-wider text-cream drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] sm:text-3xl">
-                SPONSORS MARQUEE
-              </p>
-              <span className="relative z-10 mt-2 h-px w-24 bg-gradient-to-r from-transparent via-gold-bright to-transparent" />
-            </motion.div>
-          </div>
         </div>
       </div>
     </section>

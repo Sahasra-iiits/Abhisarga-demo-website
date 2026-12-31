@@ -1,11 +1,28 @@
+import dynamic from "next/dynamic";
 import { HeroSection } from "@/components/home/HeroSection";
 import { AboutPreview } from "@/components/home/AboutPreview";
-import { ImpactCounters } from "@/components/home/ImpactCounters";
-import { FeaturedEventsSection } from "@/components/home/FeaturedEventsSection";
-import { TimelinePreview } from "@/components/home/TimelinePreview";
-import { SponsorMarquee } from "@/components/home/SponsorMarquee";
 import { FilmBurnBridge } from "@/components/cinema/CinemaLightSystem";
-import FAQPage from "@/app/faq/page";
+
+const ImpactCounters = dynamic(
+  () => import("@/components/home/ImpactCounters").then((m) => m.ImpactCounters),
+  { ssr: true }
+);
+const FeaturedEventsSection = dynamic(
+  () =>
+    import("@/components/home/FeaturedEventsSection").then(
+      (m) => m.FeaturedEventsSection
+    ),
+  { ssr: true }
+);
+const TimelinePreview = dynamic(
+  () => import("@/components/home/TimelinePreview").then((m) => m.TimelinePreview),
+  { ssr: true }
+);
+const SponsorMarquee = dynamic(
+  () => import("@/components/home/SponsorMarquee").then((m) => m.SponsorMarquee),
+  { ssr: true }
+);
+const FAQPage = dynamic(() => import("@/app/faq/page"), { ssr: true });
 
 export default function HomePage() {
   return (

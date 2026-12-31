@@ -2,6 +2,10 @@
 
 > The annual techno-cultural festival of **IIIT Sri City**, reimagined as an interactive Retro Indian Cinema × 80s Technology experience.
 
+## Recent Changes
+
+Pinned the Hero 3-act Phoenix scroll reveal (`01–15` slow, `15–20` fast) with a second `RETRO & INDIAN CINEMA` crest, live frame counter, and cue-dot; removed the black bottom band, Timeline portal, and duplicate scroll bar; made About film strips smooth scroll-independent marquees; and compressed assets by ~3.57 MB (-86% JPEGs) with Next.js dynamic imports, WebP/AVIF, caching headers, and trimmed font weights.
+
 ## ✦ Latest Creative & Technical Implementation
 
 This update significantly expands the existing Abhisarga website from a highly animated festival site into a more immersive **interactive cinematic world**. The focus was on introducing physical objects, spatial depth, cinematic transitions, scroll-driven scenes, and meaningful component transformations rather than simply adding small hover animations.

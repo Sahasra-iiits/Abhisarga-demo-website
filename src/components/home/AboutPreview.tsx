@@ -15,7 +15,6 @@ import {
 import { ArrowRight, GripHorizontal, Scissors } from "lucide-react";
 import {
   usePrefersReducedMotion,
-  useSmoothScrollVelocity,
 } from "@/hooks/useCinemaMotion";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -54,23 +53,12 @@ export function AboutPreview() {
   const ticketWrapRef = useRef<HTMLDivElement | null>(null);
   const stubRef = useRef<HTMLDivElement | null>(null);
   const perfSeamRef = useRef<HTMLDivElement | null>(null);
-  const filmStripRef = useRef<HTMLDivElement | null>(null);
-  const filmStripReverseRef = useRef<HTMLDivElement | null>(null);
 
   const [stubDetached, setStubDetached] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
   const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const reduced = usePrefersReducedMotion();
-
-  // Shared scroll velocity for energetic film-strip inertia
-  const { smoothVelocity } = useSmoothScrollVelocity();
-  const stripSkew = useTransform(smoothVelocity, [-2400, 0, 2400], [-3.2, 0, 3.2]);
-  const stripGlowOpacity = useTransform(
-    smoothVelocity,
-    [-2200, 0, 2200],
-    [0.85, 0.16, 0.85]
-  );
 
   // Combined hover tilt + physical grab-drag spring state (zero React re-renders per mouse move!)
   const rawX = useMotionValue(0);
@@ -140,86 +128,52 @@ export function AboutPreview() {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 72%",
-            end: "bottom 35%",
-            scrub: 0.85,
+            start: "top 78%",
+            end: "bottom 28%",
+            scrub: 0.22,
           },
         });
 
-        // A: Velvet curtains part wide as the Phoenix spotlight illuminates the center
+        // A: Velvet curtains part smoothly (GPU translateX only)
         tl.fromTo(
           curtainLeftRef.current,
           { xPercent: 0 },
-          { xPercent: -78, ease: "power2.inOut" },
+          { xPercent: -78, ease: "none" },
           0
         )
           .fromTo(
             curtainRightRef.current,
             { xPercent: 0 },
-            { xPercent: 78, ease: "power2.inOut" },
+            { xPercent: 78, ease: "none" },
             0
           )
           .fromTo(
             spotlightRef.current,
-            { opacity: 0.25, scale: 0.82 },
-            { opacity: 1, scale: 1.08, ease: "power2.out" },
+            { opacity: 0.3, scale: 0.9 },
+            { opacity: 1, scale: 1.04, ease: "none" },
             0
           )
-          // B: Physical ticket drifts cleanly toward the viewer
+          // B: Ticket settles gently into view without heavy 3D lag
           .fromTo(
             ticketWrapRef.current,
-            { scale: 0.84, y: 34, rotateY: -9, rotateX: 5 },
-            { scale: 1, y: 0, rotateY: 0, rotateX: 0, ease: "power2.out" },
+            { scale: 0.9, y: 24 },
+            { scale: 1, y: 0, ease: "power1.out" },
             0.05
           )
-          // C: Perforation seam widens & begins to deform
+          // C: Perforation seam subtly highlights
           .fromTo(
             perfSeamRef.current,
-            { scaleY: 0.94, opacity: 0.45 },
-            { scaleY: 1.06, opacity: 1, ease: "power1.inOut" },
-            0.42
+            { opacity: 0.45 },
+            { opacity: 1, ease: "none" },
+            0.4
           )
-          // D: Crimson stub physically bends, detaches, and separates shadow
+          // D: Crimson stub separates slightly on scroll
           .fromTo(
             stubRef.current,
-            { x: 0, y: 0, rotate: 0, rotateY: 0 },
-            { x: 34, y: -14, rotate: 8.5, rotateY: -12, ease: "power2.inOut" },
-            0.52
+            { x: 0, y: 0, rotate: 0 },
+            { x: 24, y: -8, rotate: 5.5, ease: "power1.out" },
+            0.5
           );
-
-        // E: Horizontal dual 35mm strips glide in OPPOSITE directions with subtle scroll speed scrub
-        if (filmStripRef.current) {
-          gsap.fromTo(
-            filmStripRef.current,
-            { xPercent: 10 },
-            {
-              xPercent: -28,
-              ease: "none",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.75,
-              },
-            }
-          );
-        }
-        if (filmStripReverseRef.current) {
-          gsap.fromTo(
-            filmStripReverseRef.current,
-            { xPercent: -28 },
-            {
-              xPercent: 10,
-              ease: "none",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.75,
-              },
-            }
-          );
-        }
       });
 
       // Lightweight mobile entrance
@@ -290,27 +244,27 @@ export function AboutPreview() {
         />
       </div>
 
-      {/* Parting Left Burgundy Velvet Curtain */}
+      {/* Parting Left Burgundy Velvet Curtain (GPU promoted) */}
       <div
         ref={curtainLeftRef}
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-[36%] md:block"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-[36%] will-change-transform md:block"
         style={{
           background:
             "repeating-linear-gradient(90deg, #3c050e 0px, #5c0c19 26px, #290309 50px, #4b0714 78px)",
-          boxShadow: "inset -36px 0 60px rgba(0,0,0,0.72), 18px 0 42px rgba(0,0,0,0.75)",
+          boxShadow: "12px 0 32px rgba(0,0,0,0.65)",
           opacity: 0.78,
         }}
         aria-hidden="true"
       />
 
-      {/* Parting Right Burgundy Velvet Curtain */}
+      {/* Parting Right Burgundy Velvet Curtain (GPU promoted) */}
       <div
         ref={curtainRightRef}
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[36%] md:block"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[36%] will-change-transform md:block"
         style={{
           background:
             "repeating-linear-gradient(90deg, #4b0714 0px, #290309 28px, #5c0c19 54px, #3c050e 82px)",
-          boxShadow: "inset 36px 0 60px rgba(0,0,0,0.72), -18px 0 42px rgba(0,0,0,0.75)",
+          boxShadow: "-12px 0 32px rgba(0,0,0,0.65)",
           opacity: 0.78,
         }}
         aria-hidden="true"
@@ -587,73 +541,69 @@ export function AboutPreview() {
         </motion.div>
       </div>
 
-      {/* === DUAL OPPOSITE-DIRECTION SCROLL-VELOCITY 35MM FILM STRIPS === */}
+      {/* === DUAL OPPOSITE-DIRECTION CONTINUOUS 35MM FILM STRIPS (independent of scroll) === */}
       <div className="relative z-20 mt-10 space-y-3">
-        {/* Top strip — accelerates & subtly tilts with scroll velocity */}
+        {/* Top strip — continuous smooth drift left */}
         <div className="relative overflow-hidden border-y-2 border-gold/35 bg-[#140e0d] py-3">
           <motion.div
-            style={{ opacity: stripGlowOpacity }}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-gold/18 to-transparent"
-            aria-hidden="true"
-          />
-          <motion.div style={{ skewX: stripSkew }}>
-            <div ref={filmStripRef} className="flex w-max items-center gap-4 px-6">
-              {[...FILM_FRAMES, ...FILM_FRAMES].map((frame, i) => (
-                <div
-                  key={`${frame.label}-${i}`}
-                  className="group relative h-28 w-44 shrink-0 overflow-hidden rounded-[2px] border border-gold/35 bg-charcoal sm:h-32 sm:w-52"
-                >
-                  <Image
-                    src={frame.src}
-                    alt={frame.label}
-                    fill
-                    sizes="220px"
-                    className="object-cover sepia-[0.22] transition duration-500 group-hover:scale-105 group-hover:sepia-0"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <span className="absolute right-2 top-1.5 font-mono text-[8px] font-bold tracking-widest text-gold-bright/70">
-                    {frame.code}
-                  </span>
-                  <span className="absolute bottom-2 left-2.5 font-mono text-[9px] font-bold tracking-[0.22em] text-gold-bright uppercase">
-                    {frame.label}
-                  </span>
-                </div>
-              ))}
-            </div>
+            animate={reduced ? undefined : { x: ["0%", "-50%"] }}
+            transition={{ duration: 36, repeat: Infinity, ease: "linear" }}
+            className="flex w-max items-center gap-4 px-2 will-change-transform"
+          >
+            {[...FILM_FRAMES, ...FILM_FRAMES].map((frame, i) => (
+              <div
+                key={`${frame.label}-${i}`}
+                className="group relative h-28 w-44 shrink-0 overflow-hidden rounded-[2px] border border-gold/35 bg-charcoal sm:h-32 sm:w-52"
+              >
+                <Image
+                  src={frame.src}
+                  alt={frame.label}
+                  fill
+                  sizes="220px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-[#3a210c]/15 transition-opacity duration-500 group-hover:opacity-0" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                <span className="absolute right-2 top-1.5 font-mono text-[8px] font-bold tracking-widest text-gold-bright/70">
+                  {frame.code}
+                </span>
+                <span className="absolute bottom-2 left-2.5 font-mono text-[9px] font-bold tracking-[0.22em] text-gold-bright uppercase">
+                  {frame.label}
+                </span>
+              </div>
+            ))}
           </motion.div>
         </div>
 
-        {/* Bottom strip — opposite direction, velocity-reactive */}
+        {/* Bottom strip — continuous smooth drift right */}
         <div className="relative overflow-hidden border-y-2 border-gold/35 bg-[#140e0d] py-3">
           <motion.div
-            style={{ opacity: stripGlowOpacity }}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-gold/16 to-transparent"
-            aria-hidden="true"
-          />
-          <motion.div style={{ skewX: stripSkew }}>
-            <div ref={filmStripReverseRef} className="flex w-max items-center gap-4 px-6">
-              {[...FILM_FRAMES_BOTTOM, ...FILM_FRAMES_BOTTOM].map((frame, i) => (
-                <div
-                  key={`rev-${frame.label}-${i}`}
-                  className="group relative h-28 w-44 shrink-0 overflow-hidden rounded-[2px] border border-gold/35 bg-charcoal sm:h-32 sm:w-52"
-                >
-                  <Image
-                    src={frame.src}
-                    alt={frame.label}
-                    fill
-                    sizes="220px"
-                    className="object-cover sepia-[0.22] transition duration-500 group-hover:scale-105 group-hover:sepia-0"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <span className="absolute right-2 top-1.5 font-mono text-[8px] font-bold tracking-widest text-gold-bright/70">
-                    {frame.code}
-                  </span>
-                  <span className="absolute bottom-2 left-2.5 font-mono text-[9px] font-bold tracking-[0.22em] text-gold-bright uppercase">
-                    {frame.label}
-                  </span>
-                </div>
-              ))}
-            </div>
+            animate={reduced ? undefined : { x: ["-50%", "0%"] }}
+            transition={{ duration: 38, repeat: Infinity, ease: "linear" }}
+            className="flex w-max items-center gap-4 px-2 will-change-transform"
+          >
+            {[...FILM_FRAMES_BOTTOM, ...FILM_FRAMES_BOTTOM].map((frame, i) => (
+              <div
+                key={`rev-${frame.label}-${i}`}
+                className="group relative h-28 w-44 shrink-0 overflow-hidden rounded-[2px] border border-gold/35 bg-charcoal sm:h-32 sm:w-52"
+              >
+                <Image
+                  src={frame.src}
+                  alt={frame.label}
+                  fill
+                  sizes="220px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-[#3a210c]/15 transition-opacity duration-500 group-hover:opacity-0" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                <span className="absolute right-2 top-1.5 font-mono text-[8px] font-bold tracking-widest text-gold-bright/70">
+                  {frame.code}
+                </span>
+                <span className="absolute bottom-2 left-2.5 font-mono text-[9px] font-bold tracking-[0.22em] text-gold-bright uppercase">
+                  {frame.label}
+                </span>
+              </div>
+            ))}
           </motion.div>
         </div>
       </div>

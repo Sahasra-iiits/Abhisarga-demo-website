@@ -12,7 +12,6 @@ import { Footer } from "@/components/Footer";
 import { PhoenixLoader } from "@/components/PhoenixLoader";
 import { CustomCursor } from "@/components/CustomCursor";
 import { CinemaAmbienceToggle } from "@/components/CinemaAmbienceToggle";
-import { ScrollProgressReel } from "@/components/ScrollProgressReel";
 import { PageTransition } from "@/components/PageTransition";
 import { GlobalFilmFrameHud } from "@/components/cinema/CinemaLightSystem";
 import { LoadingProvider } from "@/context/LoadingContext";
@@ -27,14 +26,14 @@ const alfaSlab = Alfa_Slab_One({
 
 const cinzelDecorative = Cinzel_Decorative({
   subsets: ["latin"],
-  weight: ["400", "700", "900"],
+  weight: ["400", "700"],
   variable: "--font-cinzel-decorative",
   display: "swap",
 });
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "600", "700", "800"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
   display: "swap",
@@ -42,14 +41,14 @@ const playfair = Playfair_Display({
 
 const caveat = Caveat({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "700"],
   variable: "--font-caveat",
   display: "swap",
 });
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-jakarta",
   display: "swap",
 });
@@ -73,7 +72,6 @@ export default function RootLayout({
       <body className="antialiased selection:bg-gold selection:text-charcoal">
         <LoadingProvider>
           <div className="film-grain" aria-hidden="true" />
-          <ScrollProgressReel />
           <GlobalFilmFrameHud />
           <PhoenixLoader />
           <CustomCursor />
